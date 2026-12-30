@@ -27,17 +27,17 @@
   <div class="wrap">
     <span class="badge">TV Sniper Journal</span>
     <h1>Privacy Policy</h1>
-    <p class="meta">TV Sniper Journal — TradingView Lot Calculator &amp; Journal · Last Updated: December 29, 2026</p>
+    <p class="meta">TV Sniper Journal — TradingView Lot Calculator &amp; Journal (v1.1.0) · Last Updated: December 31, 2026</p>
 
     <h2>1. Overview</h2>
-    <p>TV Sniper Journal is a local-first Chrome extension providing a floating position size calculator and trade screenshot journal inside TradingView charts.</p>
+    <p>TV Sniper Journal is a local-first Chrome extension providing a floating position size calculator and lossless HD PNG screenshot trade journal inside TradingView charts, with native Excel (<code>.xlsx</code>) export embedding chart images directly beside each trade row.</p>
 
     <h2>2. Zero Data Collection &amp; 100% Local Storage</h2>
     <p>We do <strong>NOT</strong> collect, transmit, sell, rent, or share any trading records, account balances, screenshots, notes, or browsing history. All data and captured chart images remain strictly inside your own browser via Chrome's <code>chrome.storage.local</code> API. No external servers, remote code, or third-party analytics are used.</p>
 
     <h2>3. Permissions Used</h2>
     <ul>
-      <li><code>storage</code>: Stores calculator settings, trade logs, user-captured chart screenshots, and local license status inside your browser.</li>
+      <li><code>storage</code> &amp; <code>unlimitedStorage</code>: Stores calculator settings, trade logs, lossless HD PNG chart screenshots, and local license status locally without hitting Chrome's default 10 MB quota.</li>
       <li><code>activeTab</code>: Supports user-initiated tab screenshot capture and interaction with the active TradingView chart tab.</li>
       <li><code>host_permissions</code> (<code>&lt;all_urls&gt;</code> + <code>tradingview.com</code>): Content scripts inject <strong>only</strong> on <code>tradingview.com</code>. The <code>&lt;all_urls&gt;</code> permission is required in Manifest V3 so <code>chrome.tabs.captureVisibleTab()</code> can capture your TradingView chart image when you click the <strong>Capture &amp; Log</strong> button inside the panel. Captures never run automatically and never leave your device.</li>
     </ul>

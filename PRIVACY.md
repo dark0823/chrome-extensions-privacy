@@ -33,8 +33,8 @@ All data you create or save is stored **100% locally inside your own browser** u
 - **`activeTab`**: Reads the active tab URL when saving a snippet via the context menu and notifies that tab's extension sidebar.
 - **Host permissions (ChatGPT, Gemini, Claude, DeepSeek, Perplexity, Grok, NotebookLM)**: Required to display the `/slash` command palette, floating highlight-save button, and sidebar drawer on those supported AI websites.
 
-### C. TV Sniper Journal (`tv-sniper-journal.html`)
-- **`storage`**: Saves calculator settings, logged trades, compressed user-captured chart screenshots, and local license status in `chrome.storage.local`.
+### C. TV Sniper Journal (`tv-sniper-journal.html`) — v1.1.0
+- **`storage` & `unlimitedStorage`**: Saves calculator settings, logged trades, lossless HD PNG chart screenshots (exported directly inside native `.xlsx` workbooks), and local license status in `chrome.storage.local`.
 - **`activeTab`**: Supports user-initiated chart screenshot capture and TradingView tab interaction.
 - **Host permissions (`<all_urls>` + TradingView)**: Content scripts inject **only** on `tradingview.com`. `<all_urls>` is required in Manifest V3 so `chrome.tabs.captureVisibleTab()` can capture the current TradingView chart image when you click the **Capture & Log** button inside the sidebar panel. Capture never runs automatically and never leaves your browser.
 - **Disclaimer**: TV Sniper Journal is a calculation and journaling utility only and does not constitute financial or investment advice.
