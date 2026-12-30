@@ -20,11 +20,12 @@ All data you create or save is stored **100% locally inside your own browser** u
 
 ## 2. Extension-Specific Permissions
 
-### A. WA Desk CRM (`wa-desk-crm.html`)
-- **`storage`**: Saves lead stages, deal values, notes, quick reply templates, reminder metadata, and local license status in `chrome.storage.local`.
+### A. WA Desk CRM (`wa-desk-crm.html`) — v1.1.0
+- **`storage`**: Saves lead stages, deal values, notes, quick reply templates, Shop Knowledge Box, reminder metadata, AI usage count, BYOK API settings (never exported in JSON backups), and local license status in `chrome.storage.local`.
 - **`alarms`**: Schedules local follow-up reminder timers requested by you (+30m, +2h, Tomorrow 10:00, or custom date/time).
 - **`notifications`**: Displays Chrome desktop notifications when a scheduled reminder is due.
-- **Host permission (`https://web.whatsapp.com/*`)**: Injects the isolated CRM sidebar inside WhatsApp Web, reads the active chat title when open, and inserts user-selected quick replies into the message box. The extension **never auto-sends messages** or scrapes chat history.
+- **Host permission (`https://web.whatsapp.com/*`)**: Injects the isolated CRM sidebar and chat-list stage badges inside WhatsApp Web, reads the active chat title when open, reads recent messages only when the user clicks an AI action, and inserts user-approved drafts/replies into the message box. The extension **never auto-sends messages**.
+- **Optional BYOK AI host permissions** (`generativelanguage.googleapis.com`, `api.openai.com`, `api.anthropic.com`, `api.deepseek.com`, `openrouter.ai`, plus `optional_host_permissions` for custom OpenAI-compatible endpoints): Used strictly when the user clicks **Generate AI Draft**, **AI Summarize**, or **Test Connection** to call the AI provider configured with the user's own API key directly from the browser. No developer server is involved.
 
 ### B. PromptVault Universal (`promptvault.html`)
 - **`storage`**: Saves your custom `/slash` prompt templates, saved snippets, and local license status in `chrome.storage.local`.
