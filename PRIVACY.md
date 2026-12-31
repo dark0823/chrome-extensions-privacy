@@ -20,12 +20,12 @@ All data you create or save is stored **100% locally inside your own browser** u
 
 ## 2. Extension-Specific Permissions
 
-### A. WA Desk CRM (`wa-desk-crm.html`) — v1.1.0
-- **`storage`**: Saves lead stages, deal values, notes, quick reply templates, Shop Knowledge Box, reminder metadata, AI usage count, BYOK API settings (never exported in JSON backups), and local license status in `chrome.storage.local`.
+### A. WA Desk CRM (`wa-desk-crm.html`) — v1.2.0
+- **`storage`**: Saves lead stages, deal values, notes, quick reply templates, Shop Knowledge Box, reminder metadata, AI usage count, AI draft mode preferences (`wa_crm_ai_prefs`), BYOK API settings (never exported in JSON backups), and local license status in `chrome.storage.local`.
 - **`alarms`**: Schedules local follow-up reminder timers requested by you (+30m, +2h, Tomorrow 10:00, or custom date/time).
 - **`notifications`**: Displays Chrome desktop notifications when a scheduled reminder is due.
-- **Host permission (`https://web.whatsapp.com/*`)**: Injects the isolated CRM sidebar and chat-list stage badges inside WhatsApp Web, reads the active chat title when open, reads recent messages only when the user clicks an AI action, and inserts user-approved drafts/replies into the message box. The extension **never auto-sends messages**.
-- **Optional BYOK AI host permissions** (`generativelanguage.googleapis.com`, `api.openai.com`, `api.anthropic.com`, `api.deepseek.com`, `openrouter.ai`, plus `optional_host_permissions` for custom OpenAI-compatible endpoints): Used strictly when the user clicks **Generate AI Draft**, **AI Summarize**, or **Test Connection** to call the AI provider configured with the user's own API key directly from the browser. No developer server is involved.
+- **Host permission (`https://web.whatsapp.com/*`)**: Injects the isolated CRM sidebar and chat-list stage badges inside WhatsApp Web, reads the active chat title, reads recent messages from the **currently open chat** for Manual Draft or opt-in Auto-Draft Co-Pilot, and inserts user-approved drafts/replies into the message box. The extension **never auto-sends messages** and never switches chats in the background.
+- **BYOK AI & Gumroad License Verification host permissions** (`generativelanguage.googleapis.com`, `api.openai.com`, `api.anthropic.com`, `api.deepseek.com`, `openrouter.ai`, `api.gumroad.com`, plus `optional_host_permissions` for custom OpenAI-compatible endpoints): AI requests go directly from the browser to the user's chosen provider using their own API key (Manual Draft by default; opt-in Auto-Draft Co-Pilot only drafts for the active chat). `api.gumroad.com` is called strictly when the user clicks **Unlock Pro / Re-verify Key** to verify a Gumroad license key. No developer server is involved.
 
 ### B. PromptVault Universal (`promptvault.html`)
 - **`storage`**: Saves your custom `/slash` prompt templates, saved snippets, and local license status in `chrome.storage.local`.

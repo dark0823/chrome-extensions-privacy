@@ -27,28 +27,33 @@
   <div class="wrap">
     <span class="badge">WA Desk CRM</span>
     <h1>Privacy Policy</h1>
-    <p class="meta">WA Desk CRM — WhatsApp Web Mini-CRM &amp; Quick Replies (v1.1.0) · Last Updated: December 30, 2026</p>
+    <p class="meta">WA Desk CRM — WhatsApp Web Mini-CRM &amp; Quick Replies (v1.2.0) · Last Updated: December 31, 2026</p>
 
     <h2>1. Overview</h2>
-    <p>WA Desk CRM is a local-first Chrome extension designed to help users organize WhatsApp Web leads, quick replies, follow-up reminders, and optional user-initiated AI reply drafts (Bring Your Own Key). Your privacy and account safety are fundamental to how this extension is built.</p>
+    <p>WA Desk CRM is a local-first Chrome extension designed to help users organize WhatsApp Web leads, quick replies, follow-up reminders, and optional BYOK AI reply drafts (<strong>Manual Draft</strong> default or opt-in <strong>Auto-Draft Co-Pilot</strong>). Your privacy and account safety are fundamental to how this extension is built.</p>
 
-    <h2>2. Zero Data Collection &amp; 100% Local Storage</h2>
-    <p>We do <strong>NOT</strong> collect, transmit to developer servers, sell, rent, or share any personal data, WhatsApp messages, contact lists, notes, Shop Knowledge Box entries, API keys, or browsing history. All information you enter is stored 100% locally in your own browser via Chrome's <code>chrome.storage.local</code> API. API keys are intentionally excluded from JSON backups. No developer servers, remote code, or third-party analytics are used.</p>
+    <h2>2. Zero Developer Data Collection &amp; 100% Local Storage</h2>
+    <p>We do <strong>NOT</strong> collect, transmit to developer servers, sell, rent, or share any personal data, WhatsApp messages, contact lists, notes, Shop Knowledge Box entries, API keys, or browsing history. All information you enter is stored 100% locally in your own browser via Chrome's <code>chrome.storage.local</code> API. API keys are intentionally excluded from JSON backups. No developer backend servers, remote code, or third-party analytics are used.</p>
 
-    <h2>3. Optional BYOK AI Processing</h2>
-    <p>Only when you explicitly configure your own API key and click <strong>Generate AI Draft</strong>, <strong>AI Summarize</strong>, or <strong>Test Connection</strong>, the extension sends the relevant recent chat snippet, CRM context, and Shop Knowledge Box <strong>directly from your browser</strong> to the AI provider you chose (Google Gemini, OpenAI/ChatGPT, Anthropic Claude, DeepSeek, OpenRouter, or your Custom OpenAI-compatible endpoint). Those requests are governed by your chosen provider's privacy policy and API terms.</p>
+    <h2>3. Optional BYOK AI Processing &amp; License Verification</h2>
+    <ul>
+      <li><strong>Manual Draft (Default):</strong> Only when you explicitly configure your own API key and click <strong>Generate AI Draft</strong>, <strong>AI Summarize</strong>, or <strong>Test Connection</strong>, the extension sends the relevant recent chat snippet, CRM context, and Shop Knowledge Box <strong>directly from your browser</strong> to the AI provider you chose (Google Gemini, OpenAI/ChatGPT, Anthropic Claude, DeepSeek, OpenRouter, or your Custom OpenAI-compatible endpoint).</li>
+      <li><strong>Opt-In Auto-Draft Co-Pilot:</strong> If you manually switch Draft Mode to <strong>Auto-Draft</strong> (after configuring your own API key), the extension automatically drafts a suggested reply for the <strong>currently open chat only</strong> when a new incoming message arrives (optional empty-composer prefill never overwrites existing text and <strong>never auto-sends</strong>). It never switches chats or scrapes other conversations in the background.</li>
+      <li><strong>Third-Party AI Policies:</strong> Requests go directly to your chosen AI provider under that provider's own privacy policy and API terms.</li>
+      <li><strong>Pro License Verification:</strong> When you click <strong>Unlock Pro</strong> or <strong>Re-verify Key</strong>, the extension sends only your entered license key and the extension's Gumroad product ID to <code>https://api.gumroad.com/v2/licenses/verify</code> solely to validate your purchase.</li>
+    </ul>
 
     <h2>4. Permissions Used</h2>
     <ul>
-      <li><code>storage</code>: Saves your leads, notes, quick replies, Shop Knowledge Box, reminders, AI usage count, BYOK API configuration, and local license status inside your browser.</li>
+      <li><code>storage</code>: Saves your leads, notes, quick replies, Shop Knowledge Box, reminders, AI usage count, AI draft mode preferences (<code>wa_crm_ai_prefs</code>), BYOK API configuration (key never exported), and local license status inside your browser.</li>
       <li><code>alarms</code>: Schedules local follow-up reminder timers requested by you (+30m, +2h, Tomorrow 10:00, or custom date/time).</li>
       <li><code>notifications</code>: Displays Chrome desktop notifications when a scheduled follow-up reminder is due.</li>
-      <li><code>host_permissions</code> (<code>https://web.whatsapp.com/*</code>): Displays the isolated Shadow DOM CRM sidebar and left chat-list pipeline badges inside WhatsApp Web, detects the active chat title, reads recent messages only on user-initiated AI actions, and inserts user-approved drafts/replies into the message box.</li>
-      <li><code>host_permissions</code> (AI provider APIs) &amp; <code>optional_host_permissions</code>: Used solely for direct browser-to-provider BYOK AI requests initiated by the user.</li>
+      <li><code>host_permissions</code> (<code>https://web.whatsapp.com/*</code>): Displays the isolated Shadow DOM CRM sidebar and left chat-list pipeline badges inside WhatsApp Web, detects the active chat title, reads recent messages from the active chat for user-enabled AI drafting/summarizing, and inserts user-approved drafts/replies into the message box.</li>
+      <li><code>host_permissions</code> (AI provider APIs &amp; <code>https://api.gumroad.com/*</code>) + <code>optional_host_permissions</code>: Used solely for direct browser-to-provider BYOK AI requests configured by the user and Gumroad license key verification.</li>
     </ul>
 
     <h2>5. Account Safety</h2>
-    <p>WA Desk CRM never auto-sends messages, never scrapes message history in the background, and never performs bulk or automated messaging. You remain in complete control of reviewing and sending every reply manually.</p>
+    <p>WA Desk CRM <strong>never auto-sends messages</strong>, never presses Enter, never switches chats automatically, and never performs bulk or automated messaging. You remain in complete control of reviewing and sending every reply manually.</p>
 
     <h2>6. Data Control &amp; Deletion</h2>
     <p>You can export your data (CSV or JSON) or delete individual leads and templates at any time inside the extension. Uninstalling the extension permanently removes all locally stored data from Chrome.</p>
