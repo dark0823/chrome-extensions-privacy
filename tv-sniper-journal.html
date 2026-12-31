@@ -27,28 +27,38 @@
   <div class="wrap">
     <span class="badge">TV Sniper Journal</span>
     <h1>Privacy Policy</h1>
-    <p class="meta">TV Sniper Journal — TradingView Lot Calculator &amp; Journal (v1.1.0) · Last Updated: December 31, 2026</p>
+    <p class="meta">TV Sniper Journal — TradingView Lot Calculator &amp; Journal (v1.3.0) · Last Updated: December 31, 2026</p>
 
     <h2>1. Overview</h2>
-    <p>TV Sniper Journal is a local-first Chrome extension providing a floating position size calculator and lossless HD PNG screenshot trade journal inside TradingView charts, with native Excel (<code>.xlsx</code>) export embedding chart images directly beside each trade row.</p>
+    <p>TV Sniper Journal is a local-first Chrome extension providing a resizable, floating position size calculator and lossless HD PNG multi-chart trade journal inside TradingView charts, with two-sheet Excel (<code>.xlsx</code>) export (<code>Trade Journal</code> with embedded chart images + <code>Summary</code> breakdown) and optional Bring-Your-Own-Key (BYOK) AI Review Coach &amp; Chart Notes.</p>
 
-    <h2>2. Zero Data Collection &amp; 100% Local Storage</h2>
-    <p>We do <strong>NOT</strong> collect, transmit, sell, rent, or share any trading records, account balances, screenshots, notes, or browsing history. All data and captured chart images remain strictly inside your own browser via Chrome's <code>chrome.storage.local</code> API. No external servers, remote code, or third-party analytics are used.</p>
+    <h2>2. Zero Developer Data Collection &amp; Local-First Storage</h2>
+    <p>We do <strong>NOT</strong> collect, transmit, sell, rent, or share any trading records, account balances, screenshots, notes, API keys, or browsing history with the developer. All data, settings, and captured chart images remain strictly inside your own browser via Chrome's <code>chrome.storage.local</code> API. No developer backend servers, remote code, or third-party analytics are used.</p>
 
-    <h2>3. Permissions Used</h2>
+    <h2>3. Optional BYOK AI Features (User-Initiated Only)</h2>
+    <p>TV Sniper Journal v1.3.0 includes two <strong>100% optional</strong> AI features powered by your own API key (BYOK):</p>
     <ul>
-      <li><code>storage</code> &amp; <code>unlimitedStorage</code>: Stores calculator settings, trade logs, lossless HD PNG chart screenshots, and local license status locally without hitting Chrome's default 10 MB quota.</li>
-      <li><code>activeTab</code>: Supports user-initiated tab screenshot capture and interaction with the active TradingView chart tab.</li>
-      <li><code>host_permissions</code> (<code>&lt;all_urls&gt;</code> + <code>tradingview.com</code>): Content scripts inject <strong>only</strong> on <code>tradingview.com</code>. The <code>&lt;all_urls&gt;</code> permission is required in Manifest V3 so <code>chrome.tabs.captureVisibleTab()</code> can capture your TradingView chart image when you click the <strong>Capture &amp; Log</strong> button inside the panel. Captures never run automatically and never leave your device.</li>
+      <li><strong>AI Review Coach:</strong> When you click <strong>Run AI Review</strong>, the extension sends only your pre-computed text KPIs (overall stats, Setup/Emotion/Symbol breakdowns, today's stats, and up to 30 recent trade text summaries — <strong>no chart images</strong>) directly from your browser to the AI provider you selected.</li>
+      <li><strong>AI Chart Notes:</strong> When you click <strong>AI Notes</strong>, the extension sends a resized temporary JPEG copy of your selected chart screenshot plus basic trade context (symbol, timeframe tag, direction, planned levels, setup/emotion) directly from your browser to your selected vision-capable AI provider to draft objective chart structure notes.</li>
+      <li><strong>Supported Providers:</strong> Google Gemini, OpenAI / ChatGPT, Anthropic Claude, DeepSeek (text coach only), OpenRouter, or your Custom OpenAI-Compatible endpoint (including localhost). Requests go directly to your chosen provider under that provider's own privacy policy.</li>
+      <li><strong>API Key Handling:</strong> Your API key is stored locally in <code>chrome.storage.local</code> (<code>tv_sniper_ai_config</code>), is never sent to the developer, and is <strong>excluded from JSON backups</strong>.</li>
+      <li><strong>No Background Calls:</strong> AI requests never run automatically; they trigger only when you click <strong>Run AI Review</strong>, <strong>AI Notes</strong>, or <strong>Test Connection</strong>.</li>
     </ul>
 
-    <h2>4. Data Control &amp; Deletion</h2>
-    <p>You can export your journal as CSV or JSON, download individual screenshots, or delete any entry anytime. Uninstalling the extension permanently removes all locally stored data from Chrome.</p>
+    <h2>4. Permissions Used</h2>
+    <ul>
+      <li><code>storage</code> &amp; <code>unlimitedStorage</code>: Stores calculator settings, trade logs, lossless HD PNG chart screenshots, custom setups/emotions, panel layout/theme, local BYOK AI config (key never exported), AI trial count, and license status locally without hitting Chrome's default 10 MB quota.</li>
+      <li><code>activeTab</code>: Supports user-initiated tab screenshot capture and interaction with the active TradingView chart tab.</li>
+      <li><code>host_permissions</code> (<code>&lt;all_urls&gt;</code> + <code>tradingview.com</code>): Content scripts inject <strong>only</strong> on <code>tradingview.com</code>. The <code>&lt;all_urls&gt;</code> permission is required in Manifest V3 so <code>chrome.tabs.captureVisibleTab()</code> can capture your TradingView chart image when you click <strong>Snap (+1)</strong> or <strong>Capture &amp; Log</strong>, and so the background service worker can send direct browser requests to the BYOK AI provider you choose (including custom OpenAI-compatible endpoints) when you explicitly click an AI action.</li>
+    </ul>
 
-    <h2>5. Disclaimer</h2>
-    <p>TV Sniper Journal is for calculation and record-keeping purposes only and does not constitute financial or investment advice. Always verify broker-specific contract sizes before trading live.</p>
+    <h2>5. Data Control &amp; Deletion</h2>
+    <p>You can export your journal as Excel (<code>.xlsx</code>), CSV, or JSON (API keys are excluded from JSON exports), download or delete individual screenshots, edit or delete any trade entry, and remove custom setups/emotions anytime. Uninstalling the extension permanently removes all locally stored data from Chrome.</p>
 
-    <h2>6. Contact</h2>
+    <h2>6. Disclaimer</h2>
+    <p>TV Sniper Journal — including its position sizing calculator, statistics, and optional AI Review Coach / AI Chart Notes — is for calculation, journaling, and educational review purposes only. It does <strong>not</strong> provide buy/sell signals, price predictions, or financial/investment advice. Always verify broker-specific contract sizes before trading live.</p>
+
+    <h2>7. Contact</h2>
     <p>If you have any questions about this Privacy Policy, contact: <a href="mailto:anson666@gmail.com">anson666@gmail.com</a></p>
 
     <a class="back" href="index.html">← All Extension Privacy Policies</a>

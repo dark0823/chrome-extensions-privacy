@@ -1,6 +1,6 @@
 # Privacy Policy — Chrome Extensions Suite
 
-**Last Updated:** December 29, 2026  
+**Last Updated:** December 31, 2026  
 **Developer Contact:** `anson666@gmail.com`
 
 This Privacy Policy applies to the following local-first Chrome extensions:
@@ -33,11 +33,12 @@ All data you create or save is stored **100% locally inside your own browser** u
 - **`activeTab`**: Reads the active tab URL when saving a snippet via the context menu and notifies that tab's extension sidebar.
 - **Host permissions (ChatGPT, Gemini, Claude, DeepSeek, Perplexity, Grok, NotebookLM)**: Required to display the `/slash` command palette, floating highlight-save button, and sidebar drawer on those supported AI websites.
 
-### C. TV Sniper Journal (`tv-sniper-journal.html`) — v1.1.0
-- **`storage` & `unlimitedStorage`**: Saves calculator settings, logged trades, lossless HD PNG chart screenshots (exported directly inside native `.xlsx` workbooks), and local license status in `chrome.storage.local`.
+### C. TV Sniper Journal (`tv-sniper-journal.html`) — v1.3.0
+- **`storage` & `unlimitedStorage`**: Saves calculator settings, logged trades, lossless HD PNG multi-chart screenshots (exported inside two-sheet `.xlsx` workbooks: `Trade Journal` + `Summary`), custom setups/emotions, theme/layout preferences, local BYOK AI config (API key excluded from JSON backups), AI usage counter, and local license status in `chrome.storage.local`.
 - **`activeTab`**: Supports user-initiated chart screenshot capture and TradingView tab interaction.
-- **Host permissions (`<all_urls>` + TradingView)**: Content scripts inject **only** on `tradingview.com`. `<all_urls>` is required in Manifest V3 so `chrome.tabs.captureVisibleTab()` can capture the current TradingView chart image when you click the **Capture & Log** button inside the sidebar panel. Capture never runs automatically and never leaves your browser.
-- **Disclaimer**: TV Sniper Journal is a calculation and journaling utility only and does not constitute financial or investment advice.
+- **Host permissions (`<all_urls>` + TradingView)**: Content scripts inject **only** on `tradingview.com`. `<all_urls>` is required in Manifest V3 so `chrome.tabs.captureVisibleTab()` can capture the current TradingView chart image when you click **Snap (+1)** or **Capture & Log**, and to allow direct browser-to-provider calls for optional BYOK AI features.
+- **Optional BYOK AI Features (User-Initiated Only)**: Only when you explicitly click **Run AI Review**, **AI Notes**, or **Test Connection** does the extension send either pre-computed text stats/trade summaries (for AI Review Coach, no images) or a resized JPEG copy of your selected chart image (for AI Chart Notes) directly to your chosen provider (Google Gemini, OpenAI, Anthropic Claude, DeepSeek, OpenRouter, or your Custom OpenAI-Compatible endpoint) using your own API key. No developer server is involved, and API keys are never exported in JSON backups.
+- **Disclaimer**: TV Sniper Journal (including optional AI Coach & Chart Notes) is a calculation and journaling utility only and does not provide buy/sell signals, price predictions, or financial/investment advice.
 
 ---
 
