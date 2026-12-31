@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>WA Desk CRM v1.2.0 — User Manual &amp; Quick Start Guide</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: #0b1120;
+      color: #e2e8f0;
+      line-height: 1.65;
+      padding: 36px 20px 60px;
+    }
+    .wrap { max-width: 820px; margin: 0 auto; }
+    .top-nav {
+      display: flex; flex-wrap: wrap; gap: 10px; justify-content: space-between; align-items: center;
+      margin-bottom: 22px; font-size: 13px;
+    }
+    .top-nav a { color: #34d399; text-decoration: none; font-weight: 600; }
+    .top-nav a:hover { text-decoration: underline; }
+    .badge {
+      display: inline-block; font-size: 11px; font-weight: 700; padding: 3px 10px;
+      border-radius: 999px; background: rgba(16,185,129,0.18); color: #34d399;
+      border: 1px solid #10b981; margin-bottom: 10px;
+    }
+    h1 { font-size: 30px; color: #f8fafc; margin-bottom: 8px; }
+    .sub { color: #94a3b8; font-size: 15px; margin-bottom: 26px; }
+    .card {
+      background: #111827; border: 1px solid #1f2937; border-radius: 14px;
+      padding: 20px 22px; margin-bottom: 18px;
+    }
+    .card h2 { font-size: 19px; color: #f8fafc; margin-bottom: 10px; }
+    .card h3 { font-size: 14px; color: #34d399; margin: 12px 0 6px; text-transform: uppercase; letter-spacing: 0.04em; }
+    .card p { font-size: 14px; color: #cbd5e1; margin-bottom: 8px; }
+    ul, ol { padding-left: 20px; font-size: 14px; color: #cbd5e1; }
+    li { margin-bottom: 6px; }
+    code {
+      background: #0b1220; border: 1px solid #334155; border-radius: 5px;
+      padding: 1px 6px; font-size: 12.5px; color: #6ee7b7;
+    }
+    .cta-row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
+    .btn {
+      display: inline-block; text-decoration: none; font-weight: 700; font-size: 13.5px;
+      padding: 10px 16px; border-radius: 9px;
+    }
+    .btn-primary { background: #10b981; color: #022c22; }
+    .btn-secondary { background: #1e293b; color: #e2e8f0; border: 1px solid #334155; }
+    .provider-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 10px; margin-top: 10px;
+    }
+    .prov {
+      background: #0b1220; border: 1px solid #1e293b; border-radius: 10px; padding: 12px;
+      font-size: 13px;
+    }
+    .prov strong { display: block; color: #f8fafc; margin-bottom: 4px; }
+    .prov span { display: block; color: #94a3b8; font-size: 12px; margin-bottom: 6px; }
+    .prov a { color: #34d399; text-decoration: none; font-weight: 600; font-size: 12.5px; }
+    .prov a:hover { text-decoration: underline; }
+    .tip {
+      background: rgba(16,185,129,0.09); border: 1px solid rgba(16,185,129,0.35);
+      border-radius: 10px; padding: 12px 14px; font-size: 13px; color: #d1fae5; margin-top: 10px;
+    }
+    footer { margin-top: 28px; font-size: 13px; color: #64748b; text-align: center; }
+    footer a { color: #34d399; text-decoration: none; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="top-nav">
+      <a href="index.html">← All Extensions</a>
+      <div>
+        <a href="wa-desk-crm.html">Privacy Policy</a>
+        &nbsp;·&nbsp;
+        <a href="https://dark0823.gumroad.com/l/wa-desk-crm-pro" target="_blank" rel="noopener noreferrer">Get Pro ($9.90) ↗</a>
+      </div>
+    </div>
+
+    <span class="badge">WhatsApp Web · v1.2.0 · Local-First</span>
+    <h1>WA Desk CRM — User Manual</h1>
+    <p class="sub">Complete setup guide, Manual &amp; Auto-Draft AI Co-Pilot instructions, 60-second API Key tutorial, and Pro license activation. / 完整使用说明、双模式 AI 草稿与 60 秒获取免费 API Key 教程。</p>
+
+    <div class="card">
+      <h2>1. Quick Start &amp; Window Controls (快速上手与窗口控制)</h2>
+      <ol>
+        <li>Open <code>https://web.whatsapp.com</code> and log in.</li>
+        <li>Click the green floating <strong><code>● CRM</code></strong> pill on the right edge (drag it vertically to reposition), or press <strong><code>Alt + W</code></strong> to toggle the panel.</li>
+        <li><strong>Move / Float:</strong> Drag the header bar anywhere to detach it into a floating window. Double-click the header or click <strong><code>📌</code> / <code>❐</code></strong> to dock back to the right edge.</li>
+        <li><strong>Resize:</strong> Drag the left edge (docked or floating), right edge, or bottom-right corner to resize freely. Click <strong><code>⤢</code> / <code>⤡</code></strong> to jump between <code>356px</code> and <code>580px</code>.</li>
+        <li><strong>Light / Dark Theme:</strong> Click <strong><code>☀️</code> / <code>🌙</code></strong> in the header to match WhatsApp Web's light or dark appearance. Use <strong><code>Reset Layout</code></strong> in the <code>Pro</code> tab anytime.</li>
+      </ol>
+    </div>
+
+    <div class="card">
+      <h2>2. All 5 Tabs Explained (5 大标签页功能)</h2>
+
+      <h3>① Contact Tab (当前客户 + 左侧列表标签)</h3>
+      <ul>
+        <li>Auto-detects the open WhatsApp chat name (or click <code>Auto-Detect</code> / edit manually).</li>
+        <li>Pick a Pipeline Stage (<code>New Lead</code>, <code>Quoted</code>, <code>Pending Payment</code>, <code>Won</code>, <code>Follow-Up</code>) — colored badges appear right beside that contact in WhatsApp's left chat list!</li>
+        <li>Track <strong>Deal Value ($)</strong>, <strong>Notes</strong>, click <strong><code>✨ AI Summarize</code></strong> to summarize the latest 15 messages into Notes, and set desktop <strong>Follow-Up Reminders</strong> (<code>+30m</code>, <code>+2h</code>, <code>Tomorrow 10:00</code>, or custom time).</li>
+      </ul>
+
+      <h3>② ✨ AI Tab (Manual &amp; ⚡ Auto-Draft Co-Pilot)</h3>
+      <ul>
+        <li><strong>✋ Manual Draft (Default):</strong> Click <code>✨ Generate AI Draft</code> whenever you want a reply draft.</li>
+        <li><strong>⚡ Auto-Draft Co-Pilot:</strong> Automatically drafts replies when you open a chat or receive a new message (cached by message fingerprint to save quota). Optional toggles: only draft when the customer sent the latest message, and auto-prefill an empty WhatsApp input box.</li>
+        <li><strong>Safety First (绝不自动发送):</strong> WA Desk CRM <strong>never presses Enter</strong> or auto-sends any message. You always review and send manually.</li>
+        <li>Choose from 5 tones, <strong>21 languages</strong> (including <code>Auto-Match Customer</code> + <code>Custom Language...</code>), and fill your <strong>Shop Knowledge Box</strong> (prices, shipping, payment, FAQ) so AI replies stay grounded in your real facts.</li>
+      </ul>
+
+      <h3>③ Replies Tab (快捷回复模板)</h3>
+      <ul>
+        <li>Includes 4 ready-to-use sales templates (Price List, Payment Details, Order Confirmation, Gentle Follow-Up). Add, edit, delete, copy, or insert multi-line replies into WhatsApp in 1 click.</li>
+      </ul>
+
+      <h3>④ Pipeline Tab (客户总览与导出)</h3>
+      <ul>
+        <li>Search leads &amp; notes, filter by stage pill, and click <strong><code>Export Leads CSV</code></strong> (UTF-8 Excel compatible).</li>
+      </ul>
+
+      <h3>⑤ Pro Tab (授权、AI 配置与备份)</h3>
+      <ul>
+        <li>Configure your own BYOK AI key, view plan usage, activate your Gumroad Pro Lifetime License, adjust theme/layout, and run JSON Export/Import backups (<strong>API keys are never exported</strong>).</li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <h2>3. Get Your Free AI API Key in 60 Seconds (60 秒获取 API Key)</h2>
+      <p>BYOK (Bring Your Own Key) means <strong>zero monthly AI fee</strong> from us — your browser talks directly to your chosen provider. Keys stay strictly local in <code>chrome.storage.local</code>.</p>
+      <div class="provider-grid">
+        <div class="prov">
+          <strong>Google Gemini (Recommended · Free Tier)</strong>
+          <span>Default model: <code>gemini-2.5-flash</code><br>Sign in with Google → Create API key → Paste in Pro tab.</span>
+          <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer">Open Google AI Studio ↗</a>
+        </div>
+        <div class="prov">
+          <strong>OpenAI / ChatGPT</strong>
+          <span>Default model: <code>gpt-4o-mini</code><br>Create a secret key under API keys.</span>
+          <a href="https://platform.openai.com/api-keys" target="_blank" rel="noopener noreferrer">Open OpenAI Keys ↗</a>
+        </div>
+        <div class="prov">
+          <strong>Anthropic Claude</strong>
+          <span>Default model: <code>claude-3-5-haiku-latest</code><br>Create a key in Anthropic Console.</span>
+          <a href="https://console.anthropic.com/settings/keys" target="_blank" rel="noopener noreferrer">Open Claude Console ↗</a>
+        </div>
+        <div class="prov">
+          <strong>DeepSeek</strong>
+          <span>Default model: <code>deepseek-chat</code><br>Affordable high-speed replies.</span>
+          <a href="https://platform.deepseek.com/api_keys" target="_blank" rel="noopener noreferrer">Open DeepSeek Platform ↗</a>
+        </div>
+        <div class="prov">
+          <strong>OpenRouter</strong>
+          <span>Default model: <code>google/gemini-2.5-flash</code><br>One key for dozens of models.</span>
+          <a href="https://openrouter.ai/keys" target="_blank" rel="noopener noreferrer">Open OpenRouter Keys ↗</a>
+        </div>
+        <div class="prov">
+          <strong>Custom OpenAI-Compatible</strong>
+          <span>Works with Groq, Qwen, Kimi, Grok, or local Ollama (<code>http://localhost:11434/v1</code>, key optional).</span>
+          <span style="color:#6ee7b7;font-weight:600;">Enter your Base URL in Pro tab</span>
+        </div>
+      </div>
+      <div class="tip">
+        <strong>Tip:</strong> After pasting your key in the <code>Pro</code> tab, click <strong><code>Save AI Config</code></strong> and then <strong><code>Test Connection</code></strong> (testing does not consume your free AI quota).
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>4. Unlock Pro Lifetime — $9.90 Early Bird (永久解锁无限版)</h2>
+      <p>The Free plan includes <strong>15 leads</strong>, <strong>5 quick replies</strong>, and <strong>5 AI runs</strong>. Upgrade once for unlimited leads, replies, and BYOK AI drafts forever.</p>
+      <ol>
+        <li>Click the button below (or the <strong><code>FREE</code></strong> badge inside WA Desk CRM's header) to open the Gumroad checkout page.</li>
+        <li>After payment, Gumroad immediately shows your unique <strong>License Key</strong> on the receipt page and sends it to your email.</li>
+        <li>Paste the License Key into the <code>Pro</code> tab → click <strong><code>Unlock Pro</code></strong>. Done!</li>
+      </ol>
+      <div class="cta-row">
+        <a class="btn btn-primary" href="https://dark0823.gumroad.com/l/wa-desk-crm-pro" target="_blank" rel="noopener noreferrer">💎 Get Pro License — $9.90 Early Bird ↗</a>
+        <a class="btn btn-secondary" href="wa-desk-crm.html">🔒 Read Privacy Policy</a>
+      </div>
+    </div>
+
+    <footer>
+      Support: <a href="mailto:anson666@gmail.com">anson666@gmail.com</a> · © 2026 dark0823 · Local-first Chrome Extensions
+    </footer>
+  </div>
+</body>
+</html>

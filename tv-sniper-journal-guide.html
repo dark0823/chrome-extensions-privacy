@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>TV Sniper Journal v1.3.1 — User Manual &amp; Quick Start Guide</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: #0b1120;
+      color: #e2e8f0;
+      line-height: 1.65;
+      padding: 36px 20px 60px;
+    }
+    .wrap { max-width: 820px; margin: 0 auto; }
+    .top-nav {
+      display: flex; flex-wrap: wrap; gap: 10px; justify-content: space-between; align-items: center;
+      margin-bottom: 22px; font-size: 13px;
+    }
+    .top-nav a { color: #fbbf24; text-decoration: none; font-weight: 600; }
+    .top-nav a:hover { text-decoration: underline; }
+    .badge {
+      display: inline-block; font-size: 11px; font-weight: 700; padding: 3px 10px;
+      border-radius: 999px; background: rgba(245,158,11,0.18); color: #fbbf24;
+      border: 1px solid #f59e0b; margin-bottom: 10px;
+    }
+    h1 { font-size: 30px; color: #f8fafc; margin-bottom: 8px; }
+    .sub { color: #94a3b8; font-size: 15px; margin-bottom: 26px; }
+    .card {
+      background: #111827; border: 1px solid #1f2937; border-radius: 14px;
+      padding: 20px 22px; margin-bottom: 18px;
+    }
+    .card h2 { font-size: 19px; color: #f8fafc; margin-bottom: 10px; }
+    .card h3 { font-size: 14px; color: #fbbf24; margin: 12px 0 6px; text-transform: uppercase; letter-spacing: 0.04em; }
+    .card p { font-size: 14px; color: #cbd5e1; margin-bottom: 8px; }
+    ul, ol { padding-left: 20px; font-size: 14px; color: #cbd5e1; }
+    li { margin-bottom: 6px; }
+    code {
+      background: #0b1220; border: 1px solid #334155; border-radius: 5px;
+      padding: 1px 6px; font-size: 12.5px; color: #fcd34d;
+    }
+    .cta-row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
+    .btn {
+      display: inline-block; text-decoration: none; font-weight: 700; font-size: 13.5px;
+      padding: 10px 16px; border-radius: 9px;
+    }
+    .btn-primary { background: #f59e0b; color: #0f172a; }
+    .btn-secondary { background: #1e293b; color: #e2e8f0; border: 1px solid #334155; }
+    .provider-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 10px; margin-top: 10px;
+    }
+    .prov {
+      background: #0b1220; border: 1px solid #1e293b; border-radius: 10px; padding: 12px;
+      font-size: 13px;
+    }
+    .prov strong { display: block; color: #f8fafc; margin-bottom: 4px; }
+    .prov span { display: block; color: #94a3b8; font-size: 12px; margin-bottom: 6px; }
+    .prov a { color: #fbbf24; text-decoration: none; font-weight: 600; font-size: 12.5px; }
+    .prov a:hover { text-decoration: underline; }
+    .warn {
+      background: rgba(244,63,94,0.1); border: 1px solid rgba(244,63,94,0.35);
+      border-radius: 10px; padding: 12px 14px; font-size: 13px; color: #fecdd3; margin-top: 10px;
+    }
+    .tip {
+      background: rgba(245,158,11,0.1); border: 1px solid rgba(245,158,11,0.35);
+      border-radius: 10px; padding: 12px 14px; font-size: 13px; color: #fef3c7; margin-top: 10px;
+    }
+    footer { margin-top: 28px; font-size: 13px; color: #64748b; text-align: center; }
+    footer a { color: #fbbf24; text-decoration: none; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="top-nav">
+      <a href="index.html">← All Extensions</a>
+      <div>
+        <a href="tv-sniper-journal.html">Privacy Policy</a>
+        &nbsp;·&nbsp;
+        <a href="https://dark0823.gumroad.com/l/tv-sniper-journal-pro" target="_blank" rel="noopener noreferrer">Get Pro ($9.90) ↗</a>
+      </div>
+    </div>
+
+    <span class="badge">TradingView · v1.3.1 · Local-First</span>
+    <h1>TV Sniper Journal — User Manual</h1>
+    <p class="sub">Complete guide to position sizing, multi-timeframe HD chart journaling, 2-sheet Excel (.xlsx) export, BYOK AI Review Coach, and 60-second API Key setup. / 完整使用说明、多周期截图 Excel 导出与 60 秒获取免费 API Key 教程。</p>
+
+    <div class="card">
+      <h2>1. Quick Start &amp; Window Controls (快速上手与窗口控制)</h2>
+      <ol>
+        <li>Open any TradingView chart (<code>https://www.tradingview.com/chart/</code>).</li>
+        <li>Click the floating <strong><code>🎯 TV Sniper</code></strong> pill (drag it vertically to move), or press <strong><code>Alt + J</code></strong> to toggle the panel.</li>
+        <li><strong>Move / Float:</strong> Drag the header bar anywhere to detach into a floating window. Double-click the header or click <strong><code>📌</code> / <code>❐</code></strong> to dock back right.</li>
+        <li><strong>Resize &amp; Expand:</strong> Drag the left edge (docked or floating), right edge, or bottom-right corner to resize freely. Click <strong><code>⤢</code> / <code>⤡</code></strong> to toggle between <code>358px</code> and <code>580px</code>.</li>
+        <li><strong>Light / Dark Theme:</strong> Click <strong><code>☀️</code> / <code>🌙</code></strong> in the header to match your chart. Use <strong><code>Reset Layout</code></strong> in the <code>Pro</code> tab anytime.</li>
+        <li><strong>Mini Calculator:</strong> Click the TV Sniper icon in Chrome's toolbar to calculate lots or export Excel/CSV on any tab.</li>
+      </ol>
+    </div>
+
+    <div class="card">
+      <h2>2. All 3 Tabs Explained (3 大标签页功能)</h2>
+
+      <h3>① Calc &amp; Log Tab (仓位计算 + 多周期高清抓图)</h3>
+      <ul>
+        <li><strong>Auto Symbol &amp; Price Sync:</strong> Reads your active TradingView ticker and live price automatically (click <code>↻</code> to re-sync).</li>
+        <li><strong>13 Built-in Instruments:</strong> <code>XAUUSD</code>, <code>XAGUSD</code>, <code>EURUSD</code>, <code>GBPUSD</code>, dynamic <code>USDJPY</code>, <code>NAS100</code>, <code>US30</code>, <code>SPX500</code>, <code>USOIL</code>, <code>BTCUSD</code>, <code>CRYPTO</code>, <code>STOCK</code>, and <strong><code>Custom $/Point</code></strong>.</li>
+        <li><strong>Quick Risk &amp; TP:</strong> Switch <code>%</code> or <code>$</code> mode with <code>0.25% / 0.5% / 1% / 2%</code> quick chips; calculate <code>1R / 1.5R / 2R / 3R</code> TP in 1 click; copy lot size or full trade plan instantly.</li>
+        <li><strong>Today Guard &amp; Custom Tags:</strong> Tracks daily trades, P&amp;L, and consecutive-loss alerts. Includes 10 Setups + 6 Emotions plus persistent <code>+ Custom Setup...</code> / <code>+ Custom Emotion...</code> (add &amp; delete anytime).</li>
+        <li><strong>Multi-Chart HD Capture:</strong> Pick a timeframe tag (<code>D1 / H4 / H1 / M15 / M5 / M1 / Entry / Exit</code>) → click <code>📸 Snap (+1)</code> → switch charts and snap more → click <code>✅ Save (N charts)</code>. Saved as crisp lossless PNGs inside unlimited local browser storage.</li>
+        <li><strong>✨ AI Notes (BYOK):</strong> Drafts 2–4 objective structure bullets from your chart screenshot directly into your Notes field for review (no price predictions or signals).</li>
+      </ul>
+
+      <h3>② Journal Tab (复盘日志 + AI 教练 + 双表 Excel)</h3>
+      <ul>
+        <li>Live KPIs (<code>Trades</code>, <code>Win Rate</code>, <code>Net P&amp;L</code>, <code>Avg R</code>) plus a collapsible <strong><code>📊 Breakdown</code></strong> table by Setup, Emotion, or Symbol.</li>
+        <li><strong>🧠 AI Review (BYOK):</strong> Analyzes your pre-computed text KPIs and recent trades (no chart images uploaded) across 8 languages, with small-sample caution below 20 trades.</li>
+        <li>Filter by <code>ALL / OPEN / WIN / LOSS / BE</code>, search notes/symbols, edit entries inline (<code>✏️</code>), add follow-up charts (<code>+ 📸 Add Chart</code>), and delete safely with 2-click confirmation.</li>
+        <li><strong>📊 Excel (.xlsx) + Summary:</strong> Exports a native 2-sheet workbook: (1) <code>Trade Journal</code> with all HD PNG charts embedded horizontally across Columns <code>Q, R, S...</code>, and (2) <code>Summary</code> with overall KPIs and Setup / Emotion / Symbol breakdowns.</li>
+      </ul>
+
+      <h3>③ Pro Tab (授权、AI 配置、风险红线与备份)</h3>
+      <ul>
+        <li>Customize <code>Max Risk Alert (%)</code>, switch Dark/Light theme, reset layout, configure your BYOK AI key, activate your Gumroad Pro Lifetime License, and run JSON Export/Import backups (<strong>API keys are never exported</strong>).</li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <h2>3. Get Your Free AI API Key in 60 Seconds (60 秒获取 API Key)</h2>
+      <p>BYOK (Bring Your Own Key) keeps your cost at zero — your browser calls your chosen provider directly when you click <code>Run AI Review</code>, <code>AI Notes</code>, or <code>Test Connection</code>.</p>
+      <div class="provider-grid">
+        <div class="prov">
+          <strong>Google Gemini (Recommended · Free Tier)</strong>
+          <span>Default: <code>gemini-2.5-flash</code> · Supports Coach + Chart Vision Notes.</span>
+          <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer">Open Google AI Studio ↗</a>
+        </div>
+        <div class="prov">
+          <strong>OpenAI / ChatGPT</strong>
+          <span>Default: <code>gpt-4o-mini</code> · Supports Coach + Chart Vision Notes.</span>
+          <a href="https://platform.openai.com/api-keys" target="_blank" rel="noopener noreferrer">Open OpenAI Keys ↗</a>
+        </div>
+        <div class="prov">
+          <strong>Anthropic Claude</strong>
+          <span>Default: <code>claude-3-5-haiku-latest</code> · Supports Coach + Chart Vision Notes.</span>
+          <a href="https://console.anthropic.com/settings/keys" target="_blank" rel="noopener noreferrer">Open Claude Console ↗</a>
+        </div>
+        <div class="prov">
+          <strong>DeepSeek</strong>
+          <span>Default: <code>deepseek-chat</code> · Text Coach only (use Gemini/OpenAI/Claude for Vision Notes).</span>
+          <a href="https://platform.deepseek.com/api_keys" target="_blank" rel="noopener noreferrer">Open DeepSeek Platform ↗</a>
+        </div>
+        <div class="prov">
+          <strong>OpenRouter</strong>
+          <span>Default: <code>google/gemini-2.5-flash</code> · Supports Coach + Chart Vision Notes.</span>
+          <a href="https://openrouter.ai/keys" target="_blank" rel="noopener noreferrer">Open OpenRouter Keys ↗</a>
+        </div>
+        <div class="prov">
+          <strong>Custom OpenAI-Compatible</strong>
+          <span>Works with Groq, Qwen, Ollama (<code>http://localhost:11434/v1</code>, key optional).</span>
+          <span style="color:#fcd34d;font-weight:600;">Enter your Base URL in Pro tab</span>
+        </div>
+      </div>
+      <div class="tip">
+        <strong>Tip:</strong> In the <code>Pro</code> tab, click the clickable <code>Get API key</code> link directly under the API Key box, paste your key, click <strong><code>Save AI Config</code></strong>, then <strong><code>Test Connection</code></strong> (free — does not use trial quota).
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>4. Unlock Pro Lifetime — $9.90 Early Bird (永久解锁无限版)</h2>
+      <p>The position size calculator is <strong>free forever</strong>. Free users also get <strong>20 logged trades</strong> and <strong>3 BYOK AI trial runs</strong>. Upgrade once for unlimited journal entries and unlimited BYOK AI calls.</p>
+      <ol>
+        <li>Click below (or click the <strong><code>FREE</code></strong> badge in the panel header) to open Gumroad checkout.</li>
+        <li>Copy your unique <strong>License Key</strong> shown on the receipt page and sent to your email.</li>
+        <li>Paste it into the <code>Pro</code> tab → click <strong><code>Unlock Pro</code></strong>.</li>
+      </ol>
+      <div class="cta-row">
+        <a class="btn btn-primary" href="https://dark0823.gumroad.com/l/tv-sniper-journal-pro" target="_blank" rel="noopener noreferrer">💎 Get Pro License — $9.90 Early Bird ↗</a>
+        <a class="btn btn-secondary" href="tv-sniper-journal.html">🔒 Read Privacy Policy</a>
+      </div>
+      <div class="warn">
+        <strong>Important Disclaimer:</strong> Always verify broker-specific contract sizes before trading live (switch to <code>Custom $/Point</code> if your broker differs). All calculations and optional AI reviews/notes are strictly for record-keeping and educational review — <strong>not</strong> buy/sell signals, price predictions, or financial advice.
+      </div>
+    </div>
+
+    <footer>
+      Support: <a href="mailto:anson666@gmail.com">anson666@gmail.com</a> · © 2026 dark0823 · Local-first Chrome Extensions
+    </footer>
+  </div>
+</body>
+</html>
