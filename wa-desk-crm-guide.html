@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>WA Desk CRM v1.3.0 — User Manual &amp; Quick Start Guide</title>
+  <title>WA Desk CRM v1.4.0 — User Manual &amp; Quick Start Guide</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
@@ -78,9 +78,9 @@
       </div>
     </div>
 
-    <span class="badge">WhatsApp Web · v1.3.0 · Local-First</span>
+    <span class="badge">WhatsApp Web · v1.4.0 · Local-First</span>
     <h1>WA Desk CRM — User Manual</h1>
-    <p class="sub">Complete setup guide: Privacy Blur + PIN Lock, Stage Filter Bar, Quick Chat, Chat Export, Manual &amp; Auto-Draft AI, Voice-to-Text, Translator, and 60-second API Key setup.</p>
+    <p class="sub">Complete setup guide: 4-Layer Spam Shield, Privacy Blur + PIN Lock, Stage Filter Bar, Quick Chat, Chat Export, Manual &amp; Auto-Draft AI, Voice-to-Text, Translator, and 60-second API Key setup.</p>
 
     <div class="card">
       <h2>1. Quick Start &amp; Window Controls (快速上手与窗口控制)</h2>
@@ -101,7 +101,12 @@
       <ul>
         <li><strong>Quick Chat (Unsaved Number):</strong> Enter any phone number with country code (e.g. <code>60123456789</code>) and click <code>Open</code> to start chatting without saving it to your phone contacts.</li>
         <li>Auto-detects the open WhatsApp chat name (or click <code>Auto-Detect</code> / edit manually).</li>
-        <li>Pick a Pipeline Stage (<code>New Lead</code>, <code>Quoted</code>, <code>Pending Payment</code>, <code>Won</code>, <code>Follow-Up</code>) — colored badges appear right beside that contact in WhatsApp's left chat list, and you can filter them using the <strong>stage filter bar</strong> above the chat list!</li>
+        <li>Pick a Pipeline Stage (<code>New Lead</code>, <code>Quoted</code>, <code>Pending Payment</code>, <code>Won</code>, <code>Follow-Up</code>) — colored badges appear right beside that contact in WhatsApp's left chat list, and you can filter them using the <strong>stage filter bar</strong> above the chat list (including a dedicated <strong><code>⚠️ Spam</code></strong> chip!).</li>
+        <li><strong>🛡️ Spam Shield (v1.4.0 — 4 Layers):</strong>
+          <br>1) <em>Local Rules &amp; Blacklist (Offline):</em> Automatically scans <strong>incoming messages only</strong> (never your own outgoing templates) for scam patterns across English, Chinese, and Malay, and lets you click <code>🚫 Mark as Spam</code> / <code>✅ Not Spam</code> to update red badges in the chat list immediately.
+          <br>2) <em>1-Click Lookup (Zero Scraping):</em> Open <strong>Google</strong>, <strong>Tellows</strong>, <strong>Truecaller</strong>, or <strong>SemakMule PDRM</strong> in a new tab (SemakMule automatically copies the digits for instant paste).
+          <br>3) <em>AI Scam Check (BYOK):</em> Click <code>🛡️ AI Scam Check</code> for a 0–100 fraud risk score and 1-line explanation; scores ≥ 70 automatically badge the chat in the left list.
+          <br>4) <em>IPQS Global Check (Optional BYOK):</em> Add a free <a href="https://www.ipqualityscore.com/create-account" target="_blank" rel="noopener noreferrer" style="color:#34d399;">IPQualityScore</a> API key in the <code>Pro</code> tab to check global fraud scores, spammer flags, VOIP status, carrier, and country.</li>
         <li>Track <strong>Deal Value ($)</strong>, <strong>Notes</strong>, click <strong><code>✨ AI Summarize</code></strong> to summarize the latest 15 messages into Notes, set desktop <strong>Follow-Up Reminders</strong>, and <strong>Export Active Chat</strong> as <strong><code>HTML</code></strong>, <strong><code>CSV</code></strong>, or <strong><code>JSON</code></strong>.</li>
       </ul>
 
@@ -127,7 +132,7 @@
 
       <h3>⑤ Pro Tab (授权、AI 配置与备份)</h3>
       <ul>
-        <li>Configure your own BYOK AI key, view plan usage, activate your Gumroad Pro Lifetime License, adjust theme/layout, and run JSON Export/Import backups (<strong>API keys are never exported</strong>).</li>
+        <li>Configure your own BYOK AI key, manage <strong>Spam Shield &amp; IPQS</strong> (auto-scan toggles, Blacklist CSV export/import, optional free IPQS key), view plan usage, activate your Gumroad Pro Lifetime License, adjust theme/layout, and run JSON Export/Import backups (<strong>API keys are never exported</strong>).</li>
       </ul>
     </div>
 

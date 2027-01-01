@@ -27,10 +27,10 @@
   <div class="wrap">
     <span class="badge">WA Desk CRM</span>
     <h1>Privacy Policy</h1>
-    <p class="meta">WA Desk CRM — WhatsApp Web Mini-CRM &amp; Quick Replies (v1.3.0) · Last Updated: January 1, 2027</p>
+    <p class="meta">WA Desk CRM — WhatsApp Web Mini-CRM &amp; Quick Replies (v1.4.0) · Last Updated: January 1, 2027</p>
 
     <h2>1. Overview</h2>
-    <p>WA Desk CRM is a local-first Chrome extension designed to help users organize WhatsApp Web leads, quick replies, follow-up reminders, privacy blur / PIN lock, stage filter bar, unsaved-number quick chat, local chat exports, and optional BYOK AI tools (<strong>Manual Draft</strong> default, opt-in <strong>Auto-Draft Co-Pilot</strong>, voice-to-text transcription, and chat translation).</p>
+    <p>WA Desk CRM is a local-first Chrome extension designed to help users organize WhatsApp Web leads, quick replies, follow-up reminders, privacy blur / PIN lock, stage filter bar, unsaved-number quick chat, local chat exports, a 4-layer Spam Shield (local rules + personal blacklist + 1-click lookup links + optional BYOK AI &amp; phone risk checks), and optional BYOK AI tools (<strong>Manual Draft</strong> default, opt-in <strong>Auto-Draft Co-Pilot</strong>, voice-to-text transcription, and chat translation).</p>
 
     <h2>2. Zero Developer Data Collection &amp; 100% Local Storage</h2>
     <p>We do <strong>NOT</strong> collect, transmit to developer servers, sell, rent, or share any personal data, WhatsApp messages, contact lists, notes, Shop Knowledge Box entries, API keys, or browsing history. All information you enter is stored 100% locally in your own browser via Chrome's <code>chrome.storage.local</code> API. API keys are intentionally excluded from JSON backups. No developer backend servers, remote code, or third-party analytics are used.</p>
@@ -41,6 +41,11 @@
       <li><strong>Opt-In Auto-Draft Co-Pilot:</strong> If you manually switch Draft Mode to <strong>Auto-Draft</strong> (after configuring your own API key), the extension automatically drafts a suggested reply for the <strong>currently open chat only</strong> when a new incoming message arrives (optional empty-composer prefill never overwrites existing text and <strong>never auto-sends</strong>). It never switches chats or scrapes other conversations in the background.</li>
       <li><strong>Optional Voice-Note Transcription &amp; Chat Translation:</strong> When you click <strong>Transcribe Last Played</strong> (or upload an audio file) or <strong>Translate</strong>, only the selected audio clip or recent active-chat snippet is sent directly from your browser to your configured AI provider. A tiny local read-only audio bridge runs in the page purely to hold the most recently played voice blob in memory until you request transcription — nothing is uploaded automatically.</li>
       <li><strong>Privacy Blur &amp; PIN Lock:</strong> All blur styles and your optional screen-lock PIN are stored 100% locally in <code>chrome.storage.local</code> (<code>wa_crm_privacy_prefs</code>).</li>
+      <li><strong>4-Layer Spam Shield (Zero Scraping):</strong>
+        Local scam rules and your personal blacklist/whitelist run 100% offline inside your browser (scanning incoming messages only; stored in <code>wa_crm_spam_data</code>).
+        1-click lookup buttons (Google, Tellows, Truecaller, SemakMule) simply open the official website in a new tab with no background scraping or automated requests.
+        When you click <strong>AI Scam Check</strong> (or opt in to auto AI checks for unsaved numbers), the active chat snippet is sent directly from your browser to your configured BYOK AI provider.
+        Only if you voluntarily enter your own <strong>IPQualityScore</strong> API key and click <strong>IPQS Check</strong>, the selected phone number is sent directly from your browser to <code>https://www.ipqualityscore.com/api/json/phone/...</code>.</li>
       <li><strong>Third-Party AI Policies:</strong> Requests go directly to your chosen AI provider under that provider's own privacy policy and API terms.</li>
       <li><strong>Pro License Verification:</strong> When you click <strong>Unlock Pro</strong> or <strong>Re-verify Key</strong>, the extension sends only your entered license key and the extension's Gumroad product ID to <code>https://api.gumroad.com/v2/licenses/verify</code> solely to validate your purchase.</li>
     </ul>
@@ -51,7 +56,7 @@
       <li><code>alarms</code>: Schedules local follow-up reminder timers requested by you (+30m, +2h, Tomorrow 10:00, or custom date/time).</li>
       <li><code>notifications</code>: Displays Chrome desktop notifications when a scheduled follow-up reminder is due.</li>
       <li><code>host_permissions</code> (<code>https://web.whatsapp.com/*</code>): Displays the isolated Shadow DOM CRM sidebar and left chat-list pipeline badges inside WhatsApp Web, detects the active chat title, reads recent messages from the active chat for user-enabled AI drafting/summarizing, and inserts user-approved drafts/replies into the message box.</li>
-      <li><code>host_permissions</code> (AI provider APIs &amp; <code>https://api.gumroad.com/*</code>) + <code>optional_host_permissions</code>: Used solely for direct browser-to-provider BYOK AI requests configured by the user and Gumroad license key verification.</li>
+      <li><code>host_permissions</code> (AI provider APIs, <code>https://api.gumroad.com/*</code> &amp; <code>https://www.ipqualityscore.com/*</code>) + <code>optional_host_permissions</code>: Used solely for direct browser-to-provider BYOK AI requests configured by the user, Gumroad license key verification, and optional user-initiated IPQualityScore phone risk checks using the user's own API key.</li>
     </ul>
 
     <h2>5. Account Safety</h2>
