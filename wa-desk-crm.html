@@ -27,10 +27,10 @@
   <div class="wrap">
     <span class="badge">WA Desk CRM</span>
     <h1>Privacy Policy</h1>
-    <p class="meta">WA Desk CRM — WhatsApp Web Mini-CRM &amp; Quick Replies (v1.2.0) · Last Updated: December 31, 2026</p>
+    <p class="meta">WA Desk CRM — WhatsApp Web Mini-CRM &amp; Quick Replies (v1.3.0) · Last Updated: January 1, 2027</p>
 
     <h2>1. Overview</h2>
-    <p>WA Desk CRM is a local-first Chrome extension designed to help users organize WhatsApp Web leads, quick replies, follow-up reminders, and optional BYOK AI reply drafts (<strong>Manual Draft</strong> default or opt-in <strong>Auto-Draft Co-Pilot</strong>). Your privacy and account safety are fundamental to how this extension is built.</p>
+    <p>WA Desk CRM is a local-first Chrome extension designed to help users organize WhatsApp Web leads, quick replies, follow-up reminders, privacy blur / PIN lock, stage filter bar, unsaved-number quick chat, local chat exports, and optional BYOK AI tools (<strong>Manual Draft</strong> default, opt-in <strong>Auto-Draft Co-Pilot</strong>, voice-to-text transcription, and chat translation).</p>
 
     <h2>2. Zero Developer Data Collection &amp; 100% Local Storage</h2>
     <p>We do <strong>NOT</strong> collect, transmit to developer servers, sell, rent, or share any personal data, WhatsApp messages, contact lists, notes, Shop Knowledge Box entries, API keys, or browsing history. All information you enter is stored 100% locally in your own browser via Chrome's <code>chrome.storage.local</code> API. API keys are intentionally excluded from JSON backups. No developer backend servers, remote code, or third-party analytics are used.</p>
@@ -39,6 +39,8 @@
     <ul>
       <li><strong>Manual Draft (Default):</strong> Only when you explicitly configure your own API key and click <strong>Generate AI Draft</strong>, <strong>AI Summarize</strong>, or <strong>Test Connection</strong>, the extension sends the relevant recent chat snippet, CRM context, and Shop Knowledge Box <strong>directly from your browser</strong> to the AI provider you chose (Google Gemini, OpenAI/ChatGPT, Anthropic Claude, DeepSeek, OpenRouter, or your Custom OpenAI-compatible endpoint).</li>
       <li><strong>Opt-In Auto-Draft Co-Pilot:</strong> If you manually switch Draft Mode to <strong>Auto-Draft</strong> (after configuring your own API key), the extension automatically drafts a suggested reply for the <strong>currently open chat only</strong> when a new incoming message arrives (optional empty-composer prefill never overwrites existing text and <strong>never auto-sends</strong>). It never switches chats or scrapes other conversations in the background.</li>
+      <li><strong>Optional Voice-Note Transcription &amp; Chat Translation:</strong> When you click <strong>Transcribe Last Played</strong> (or upload an audio file) or <strong>Translate</strong>, only the selected audio clip or recent active-chat snippet is sent directly from your browser to your configured AI provider. A tiny local read-only audio bridge runs in the page purely to hold the most recently played voice blob in memory until you request transcription — nothing is uploaded automatically.</li>
+      <li><strong>Privacy Blur &amp; PIN Lock:</strong> All blur styles and your optional screen-lock PIN are stored 100% locally in <code>chrome.storage.local</code> (<code>wa_crm_privacy_prefs</code>).</li>
       <li><strong>Third-Party AI Policies:</strong> Requests go directly to your chosen AI provider under that provider's own privacy policy and API terms.</li>
       <li><strong>Pro License Verification:</strong> When you click <strong>Unlock Pro</strong> or <strong>Re-verify Key</strong>, the extension sends only your entered license key and the extension's Gumroad product ID to <code>https://api.gumroad.com/v2/licenses/verify</code> solely to validate your purchase.</li>
     </ul>

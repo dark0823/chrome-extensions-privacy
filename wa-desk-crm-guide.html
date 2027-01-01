@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>WA Desk CRM v1.2.0 — User Manual &amp; Quick Start Guide</title>
+  <title>WA Desk CRM v1.3.0 — User Manual &amp; Quick Start Guide</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
@@ -78,9 +78,9 @@
       </div>
     </div>
 
-    <span class="badge">WhatsApp Web · v1.2.0 · Local-First</span>
+    <span class="badge">WhatsApp Web · v1.3.0 · Local-First</span>
     <h1>WA Desk CRM — User Manual</h1>
-    <p class="sub">Complete setup guide, Manual &amp; Auto-Draft AI Co-Pilot instructions, 60-second API Key tutorial, and Pro license activation. / 完整使用说明、双模式 AI 草稿与 60 秒获取免费 API Key 教程。</p>
+    <p class="sub">Complete setup guide: Privacy Blur + PIN Lock, Stage Filter Bar, Quick Chat, Chat Export, Manual &amp; Auto-Draft AI, Voice-to-Text, Translator, and 60-second API Key setup.</p>
 
     <div class="card">
       <h2>1. Quick Start &amp; Window Controls (快速上手与窗口控制)</h2>
@@ -90,25 +90,29 @@
         <li><strong>Move / Float:</strong> Drag the header bar anywhere to detach it into a floating window. Double-click the header or click <strong><code>📌</code> / <code>❐</code></strong> to dock back to the right edge.</li>
         <li><strong>Resize:</strong> Drag the left edge (docked or floating), right edge, or bottom-right corner to resize freely. Click <strong><code>⤢</code> / <code>⤡</code></strong> to jump between <code>356px</code> and <code>580px</code>.</li>
         <li><strong>Light / Dark Theme:</strong> Click <strong><code>☀️</code> / <code>🌙</code></strong> in the header to match WhatsApp Web's light or dark appearance. Use <strong><code>Reset Layout</code></strong> in the <code>Pro</code> tab anytime.</li>
+        <li><strong>Privacy Blur &amp; PIN Lock (v1.3.0):</strong> Click <strong><code>👁</code></strong> in the header or press <strong><code>Alt + X</code></strong> anytime to blur messages, names, previews, and media (hover to reveal). Set an optional 4–8 digit PIN in the <code>Pro</code> tab and press <strong><code>Alt + L</code></strong> to lock your screen.</li>
       </ol>
     </div>
 
     <div class="card">
       <h2>2. All 5 Tabs Explained (5 大标签页功能)</h2>
 
-      <h3>① Contact Tab (当前客户 + 左侧列表标签)</h3>
+      <h3>① Contact Tab (未存号直聊 + 客户阶段 + 聊天记录导出)</h3>
       <ul>
+        <li><strong>Quick Chat (Unsaved Number):</strong> Enter any phone number with country code (e.g. <code>60123456789</code>) and click <code>Open</code> to start chatting without saving it to your phone contacts.</li>
         <li>Auto-detects the open WhatsApp chat name (or click <code>Auto-Detect</code> / edit manually).</li>
-        <li>Pick a Pipeline Stage (<code>New Lead</code>, <code>Quoted</code>, <code>Pending Payment</code>, <code>Won</code>, <code>Follow-Up</code>) — colored badges appear right beside that contact in WhatsApp's left chat list!</li>
-        <li>Track <strong>Deal Value ($)</strong>, <strong>Notes</strong>, click <strong><code>✨ AI Summarize</code></strong> to summarize the latest 15 messages into Notes, and set desktop <strong>Follow-Up Reminders</strong> (<code>+30m</code>, <code>+2h</code>, <code>Tomorrow 10:00</code>, or custom time).</li>
+        <li>Pick a Pipeline Stage (<code>New Lead</code>, <code>Quoted</code>, <code>Pending Payment</code>, <code>Won</code>, <code>Follow-Up</code>) — colored badges appear right beside that contact in WhatsApp's left chat list, and you can filter them using the <strong>stage filter bar</strong> above the chat list!</li>
+        <li>Track <strong>Deal Value ($)</strong>, <strong>Notes</strong>, click <strong><code>✨ AI Summarize</code></strong> to summarize the latest 15 messages into Notes, set desktop <strong>Follow-Up Reminders</strong>, and <strong>Export Active Chat</strong> as <strong><code>HTML</code></strong>, <strong><code>CSV</code></strong>, or <strong><code>JSON</code></strong>.</li>
       </ul>
 
-      <h3>② ✨ AI Tab (Manual &amp; ⚡ Auto-Draft Co-Pilot)</h3>
+      <h3>② ✨ AI Tab (Manual / Auto-Draft + Voice-to-Text + Translator)</h3>
       <ul>
         <li><strong>✋ Manual Draft (Default):</strong> Click <code>✨ Generate AI Draft</code> whenever you want a reply draft.</li>
-        <li><strong>⚡ Auto-Draft Co-Pilot:</strong> Automatically drafts replies when you open a chat or receive a new message (cached by message fingerprint to save quota). Optional toggles: only draft when the customer sent the latest message, and auto-prefill an empty WhatsApp input box.</li>
+        <li><strong>⚡ Auto-Draft Co-Pilot:</strong> Automatically drafts replies when you open a chat or receive a new message (cached in <code>sessionStorage</code> to save quota). Optional toggles: only draft when the contact sent the latest message, and auto-prefill an empty WhatsApp input box.</li>
         <li><strong>Safety First (绝不自动发送):</strong> WA Desk CRM <strong>never presses Enter</strong> or auto-sends any message. You always review and send manually.</li>
-        <li>Choose from 5 tones, <strong>21 languages</strong> (including <code>Auto-Match Customer</code> + <code>Custom Language...</code>), and fill your <strong>Shop Knowledge Box</strong> (prices, shipping, payment, FAQ) so AI replies stay grounded in your real facts.</li>
+        <li>Choose from 5 built-in tones plus <strong><code>+ Custom</code> reusable tones</strong> (persisted across reloads), <strong>21 languages</strong> (including <code>Auto-Match Customer</code> + <code>Custom Language...</code>), and fill your <strong>Shop Knowledge Box</strong> so AI replies stay grounded.</li>
+        <li><strong>🎤 Voice Note to Text (Gemini BYOK):</strong> Play a voice message once and click <code>Transcribe Last Played</code> (or click <code>Upload Audio</code>) to transcribe it into editable text, then click <code>→ Draft Reply from Voice</code>.</li>
+        <li><strong>🌐 Translate Chat Messages (BYOK):</strong> Pick any target language and click <code>Translate</code> to translate the latest 8 messages in one click.</li>
       </ul>
 
       <h3>③ Replies Tab (快捷回复模板)</h3>
