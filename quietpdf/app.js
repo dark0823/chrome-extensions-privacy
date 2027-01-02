@@ -461,8 +461,9 @@
       // Drag to move (when Text tool clicks on a Whiteout box, open inline editor ON TOP!)
       el.addEventListener("pointerdown", (e) => {
         if (e.target.closest(".ov-bar") || e.target.closest(".ov-resize")) return;
-        if (ov.type === "whiteout" && state.signTool === "text" && !isSelected) {
+        if (ov.type === "whiteout" && state.signTool === "text") {
           e.stopPropagation();
+          e.preventDefault();
           const r = $("signCanvas").getBoundingClientRect();
           const xPct = Math.max(0, Math.min(0.95, (e.clientX - r.left) / r.width));
           const yPct = Math.max(0, Math.min(0.95, (e.clientY - r.top) / r.height));
