@@ -428,7 +428,6 @@
       } else if (ov.type === "whiteout") {
         el.style.width = `${((ov.wPct || 0.18) * 100).toFixed(2)}%`;
         el.style.height = `${((ov.hPct || 0.035) * 100).toFixed(2)}%`;
-        el.style.zIndex = isSelected ? "22" : "5";
       } else if (ov.type === "circle") {
         el.style.width = `${((ov.wPct || 0.045) * 100).toFixed(2)}%`;
         el.style.height = `${((ov.hPct || 0.032) * 100).toFixed(2)}%`;
