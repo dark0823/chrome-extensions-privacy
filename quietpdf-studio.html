@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>QuietPDF Studio — Privacy Policy</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", sans-serif;
+      background: #f5f5f7; color: #1d1d1f; line-height: 1.65; padding: 40px 20px;
+    }
+    .wrap { max-width: 760px; margin: 0 auto; background: #fff; border-radius: 20px; padding: 32px; box-shadow: 0 2px 16px rgba(0,0,0,0.05), 0 0 0 1px rgba(0,0,0,0.06); }
+    h1 { font-size: 28px; letter-spacing: -0.03em; margin-bottom: 6px; }
+    h2 { font-size: 17px; margin: 22px 0 8px; }
+    p, li { font-size: 14px; color: #3a3a3c; margin-bottom: 8px; }
+    ul { padding-left: 20px; }
+    .sub { font-size: 13px; color: #6e6e73; margin-bottom: 20px; }
+    .badge { display: inline-block; font-size: 11px; font-weight: 600; color: #1e9e49; background: rgba(30,158,73,0.1); padding: 3px 10px; border-radius: 999px; margin-bottom: 10px; }
+    a { color: #0071e3; text-decoration: none; }
+    code { background: #f5f5f7; padding: 1px 6px; border-radius: 5px; font-size: 12.5px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <span class="badge">Zero Server · 100% Local Processing</span>
+    <h1>QuietPDF Studio — Privacy Policy</h1>
+    <p class="sub">Last Updated: January 2, 2027 · Applies to QuietPDF Studio Web App &amp; Companion Chrome Extension (v1.0.0)</p>
+
+    <h2>1. Zero Document Uploads</h2>
+    <p>All PDF operations — merge, split, rotate, reorder, fill &amp; sign, true permanent redaction, watermarking, compression, image conversion, and Quiet Reader — execute <strong>100% locally inside your browser</strong> using bundled <code>pdf-lib</code> and <code>pdf.js</code> libraries. Your files are never uploaded to any developer server or third-party cloud service.</p>
+
+    <h2>2. Companion Extension Permissions</h2>
+    <ul>
+      <li><code>activeTab</code> &amp; <code>scripting</code>: Used strictly when you click <em>Clean Webpage / AI Chat → PDF</em> or the right-click menu item to extract clean readable DOM text locally for printing or Markdown export.</li>
+      <li><code>contextMenus</code>: Adds the two QuietPDF right-click shortcuts.</li>
+      <li>QuietPDF Studio does <strong>not</strong> hijack Chrome's built-in PDF viewer and does <strong>not</strong> run background scripts on unrelated websites.</li>
+    </ul>
+
+    <h2>3. Local Storage Only</h2>
+    <p>Theme preference (<code>qpdf_theme</code>), saved signatures/stamps (<code>qpdf_sig_vault</code>), and your optional BYOK AI key (<code>qpdf_byok_ai</code>) are stored exclusively in your browser's own <code>localStorage</code> and can be cleared at any time.</p>
+
+    <h2>4. Optional BYOK AI Studio</h2>
+    <p>No text leaves your browser unless you explicitly click an AI button inside the <strong>AI Studio</strong> tab. When triggered, extracted text is sent directly from your browser to the AI provider you configured (e.g., Google Gemini, OpenAI, Anthropic, DeepSeek, or OpenRouter) using your own API key.</p>
+
+    <h2>5. Contact &amp; Links</h2>
+    <p>Questions: <a href="mailto:anson666@gmail.com">anson666@gmail.com</a> · <a href="quietpdf/">Launch QuietPDF Studio</a> · <a href="index.html">All Extensions</a></p>
+  </div>
+</body>
+</html>

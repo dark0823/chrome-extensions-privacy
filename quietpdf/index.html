@@ -1,0 +1,394 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>QuietPDF Studio — Private Offline PDF Workbench</title>
+  <script>
+    (function () {
+      try {
+        if (localStorage.getItem("qpdf_theme") === "dark") {
+          document.documentElement.setAttribute("data-theme", "dark");
+        }
+      } catch (e) {}
+    })();
+  </script>
+  <link rel="stylesheet" href="styles.css?v=1.0.0">
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <svg class="app-icon" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <defs>
+            <linearGradient id="qpdfSq" x1="0" y1="0" x2="32" y2="32" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#FF5E57"/>
+              <stop offset="100%" stop-color="#D70015"/>
+            </linearGradient>
+          </defs>
+          <rect width="32" height="32" rx="8" fill="url(#qpdfSq)"/>
+          <path d="M10.5 7.5H18L22.5 12V23.5C22.5 24.3 21.8 25 21 25H10.5C9.7 25 9 24.3 9 23.5V9C9 8.2 9.7 7.5 10.5 7.5Z" stroke="#FFFFFF" stroke-width="1.9" stroke-linejoin="round"/>
+          <path d="M17.5 7.5V12.5H22.5" stroke="#FFFFFF" stroke-width="1.8" stroke-linejoin="round"/>
+          <line x1="12.5" y1="16.5" x2="19" y2="16.5" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round"/>
+          <line x1="12.5" y1="20.5" x2="17" y2="20.5" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round"/>
+        </svg>
+        <div class="brand-name">
+          <span>QuietPDF Studio</span>
+          <span class="ver-pill">v1.0.0</span>
+        </div>
+        <span class="offline-pill hide-sm"><span class="dot"></span>Offline Ready · 0 Bytes Uploaded</span>
+      </div>
+      <div class="nav-actions">
+        <button id="themeToggleBtn" class="theme-seg" type="button" title="Switch Light / Space Black">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+          <span id="themeToggleLabel">Dark</span>
+        </button>
+        <button id="aiKeyBtn" class="btn btn-slate btn-sm" type="button">AI Key</button>
+        <button id="proBtn" class="badge badge-free" type="button">Pro · $14.90</button>
+        <a class="btn btn-slate btn-sm hide-sm" href="../index.html">Extensions</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="hero">
+      <h1>Quiet, private PDF tools.</h1>
+      <p>Merge, organize, sign, permanently redact, compress, and read PDFs in dark or sepia mode — 100% locally in your browser with zero uploads and zero subscription traps.</p>
+    </section>
+
+    <!-- File Drop Bar -->
+    <section class="card" style="padding:18px 20px;">
+      <div id="pdfDropzone" class="dropzone">
+        <div class="drop-left">
+          <div class="drop-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+          </div>
+          <div>
+            <div style="font-size:14px;font-weight:600;color:var(--strong);">Drop PDF files here to work offline</div>
+            <div class="hint">Add multiple PDFs to merge · Files never leave your computer</div>
+          </div>
+        </div>
+        <div class="row">
+          <input id="pdfFileInp" type="file" accept=".pdf,application/pdf" multiple class="hidden">
+          <button id="browsePdfBtn" class="btn btn-primary btn-sm" type="button">Browse PDFs</button>
+          <button id="samplePdfBtn" class="btn btn-slate btn-sm" type="button">Try Sample 3-Page PDF</button>
+        </div>
+      </div>
+      <div id="filePills" class="file-pills"></div>
+      <div id="globalStatus" class="status-msg"></div>
+    </section>
+
+    <!-- Segmented Workspace Tabs -->
+    <div class="seg-tabs" role="tablist">
+      <button class="seg-tab active" data-tab="organize" type="button">Organize</button>
+      <button class="seg-tab" data-tab="sign" type="button">Fill &amp; Sign</button>
+      <button class="seg-tab" data-tab="redact" type="button">Redact &amp; Stamp</button>
+      <button class="seg-tab" data-tab="compress" type="button">Compress &amp; Convert</button>
+      <button class="seg-tab" data-tab="reader" type="button">Quiet Reader</button>
+      <button class="seg-tab" data-tab="ai" type="button">AI Studio</button>
+    </div>
+
+    <!-- 1. ORGANIZE -->
+    <section id="panel-organize" class="card panel active">
+      <div class="toolbar">
+        <div>
+          <div style="font-size:15px;font-weight:600;color:var(--strong);">Merge, Reorder, Rotate &amp; Split</div>
+          <div class="hint">Drag thumbnails to reorder pages across multiple PDFs.</div>
+        </div>
+        <div class="row">
+          <input id="splitRangeInp" type="text" placeholder="e.g. 1-2, 4 (blank = all)" style="width:170px;padding:6px 10px;font-size:12px;">
+          <button id="exportOrgBtn" class="btn btn-primary btn-sm" type="button">Export Organized PDF</button>
+        </div>
+      </div>
+      <div id="orgEmpty" class="empty-state">Load one or more PDFs above — or click <b>Try Sample 3-Page PDF</b> — to organize pages.</div>
+      <div id="thumbGrid" class="thumb-grid"></div>
+      <div id="orgStatus" class="status-msg"></div>
+    </section>
+
+    <!-- 2. FILL & SIGN -->
+    <section id="panel-sign" class="card panel">
+      <div class="toolbar">
+        <div class="tool-seg" id="signToolSeg">
+          <button class="active" data-tool="text" type="button">Text</button>
+          <button data-tool="sig" type="button">Signature</button>
+          <button data-tool="date" type="button">Date Stamp</button>
+          <button data-tool="check" type="button">Checkmark ✓</button>
+        </div>
+        <div class="row">
+          <button id="signPrevBtn" class="btn btn-slate btn-xs" type="button">← Prev</button>
+          <span id="signPageLabel" class="hint" style="font-weight:600;">Page 1 / 1</span>
+          <button id="signNextBtn" class="btn btn-slate btn-xs" type="button">Next →</button>
+          <button id="exportSignBtn" class="btn btn-green btn-sm" type="button">Export Flattened PDF</button>
+        </div>
+      </div>
+      <div id="signEmpty" class="empty-state">Load a PDF first to click anywhere and fill text, date stamps, checkmarks, or draw signatures.</div>
+      <div id="signStage" class="stage-layout hidden">
+        <div class="canvas-stage">
+          <div class="canvas-wrap">
+            <canvas id="signCanvas"></canvas>
+            <div id="signOverlayLayer" class="overlay-layer"></div>
+          </div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:12px;">
+          <div class="subcard">
+            <label for="signTextInp">Text / Date Value (Click page to place)</label>
+            <input id="signTextInp" type="text" value="Approved — 2027">
+            <div class="grid2" style="margin-top:8px;">
+              <div>
+                <label for="signFontSize">Font Size</label>
+                <input id="signFontSize" type="number" min="8" max="42" value="14">
+              </div>
+              <div>
+                <label for="signColorInp">Ink Color</label>
+                <input id="signColorInp" type="color" value="#1d1d1f">
+              </div>
+            </div>
+          </div>
+          <div class="subcard">
+            <label>Draw Signature / Stamp Pad</label>
+            <canvas id="sigPadCanvas" class="sig-pad" width="520" height="220"></canvas>
+            <div class="row" style="margin-top:8px;">
+              <button id="saveSigVaultBtn" class="btn btn-primary btn-xs" type="button">Save to Vault</button>
+              <button id="clearSigPadBtn" class="btn btn-slate btn-xs" type="button">Clear Pad</button>
+              <input id="uploadSigInp" type="file" accept="image/png,image/jpeg" class="hidden">
+              <button id="uploadSigBtn" class="btn btn-slate btn-xs" type="button">Upload PNG</button>
+            </div>
+            <label style="margin-top:10px;">Local Signature Vault</label>
+            <div id="sigVaultStrip" class="vault-strip"></div>
+          </div>
+          <div class="subcard">
+            <div class="row" style="justify-content:space-between;margin-bottom:6px;">
+              <label style="margin:0;">Placed on Page (<span id="signOvCount">0</span>)</label>
+              <div class="row">
+                <button id="signUndoBtn" class="btn btn-slate btn-xs" type="button">Undo</button>
+                <button id="signClearBtn" class="btn btn-danger btn-xs" type="button">Clear</button>
+              </div>
+            </div>
+            <div class="hint">Flattened directly into the PDF on export — prints identically everywhere with zero form glitches.</div>
+          </div>
+        </div>
+      </div>
+      <div id="signStatus" class="status-msg"></div>
+    </section>
+
+    <!-- 3. REDACT & WATERMARK -->
+    <section id="panel-redact" class="card panel">
+      <div class="toolbar">
+        <div>
+          <div style="font-size:15px;font-weight:600;color:var(--strong);">True Permanent Redaction &amp; Watermark</div>
+          <div class="hint">Drag boxes over sensitive IDs, account numbers, or totals — underlying text is permanently rasterized &amp; destroyed.</div>
+        </div>
+        <div class="row">
+          <button id="redactPrevBtn" class="btn btn-slate btn-xs" type="button">← Prev</button>
+          <span id="redactPageLabel" class="hint" style="font-weight:600;">Page 1 / 1</span>
+          <button id="redactNextBtn" class="btn btn-slate btn-xs" type="button">Next →</button>
+          <button id="exportRedactBtn" class="btn btn-dark btn-sm" type="button">Export Redacted PDF</button>
+        </div>
+      </div>
+      <div id="redactEmpty" class="empty-state">Load a PDF first to permanently blackout sensitive information or apply diagonal watermarks.</div>
+      <div id="redactStage" class="stage-layout hidden">
+        <div class="canvas-stage">
+          <div class="canvas-wrap" style="cursor:crosshair;">
+            <canvas id="redactCanvas"></canvas>
+            <div id="redactOverlayLayer" class="overlay-layer"></div>
+          </div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:12px;">
+          <div class="subcard">
+            <div class="row" style="justify-content:space-between;margin-bottom:6px;">
+              <label style="margin:0;">Redaction Boxes (<span id="redactCount">0</span>)</label>
+              <div class="row">
+                <button id="redactUndoBtn" class="btn btn-slate btn-xs" type="button">Undo</button>
+                <button id="redactClearBtn" class="btn btn-danger btn-xs" type="button">Clear</button>
+              </div>
+            </div>
+            <div class="notice-warn">Pages with redaction boxes are flattened at 2× resolution into solid black pixels — copy/paste cannot recover deleted text.</div>
+          </div>
+          <div class="subcard">
+            <label for="wmTextInp">Diagonal Watermark (Optional)</label>
+            <input id="wmTextInp" type="text" placeholder="e.g. CONFIDENTIAL">
+            <div class="grid2" style="margin-top:8px;">
+              <div>
+                <label for="wmOpacityInp">Opacity</label>
+                <input id="wmOpacityInp" type="number" step="0.05" min="0.05" max="0.6" value="0.16">
+              </div>
+              <div>
+                <label for="wmSizeInp">Size (pt)</label>
+                <input id="wmSizeInp" type="number" step="4" min="20" max="110" value="48">
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div id="redactStatus" class="status-msg"></div>
+    </section>
+
+    <!-- 4. COMPRESS & CONVERT -->
+    <section id="panel-compress" class="card panel">
+      <div class="grid3">
+        <div class="subcard" style="display:flex;flex-direction:column;gap:10px;">
+          <div style="font-size:14px;font-weight:600;color:var(--strong);">Compress PDF Locally</div>
+          <div class="hint">Re-encodes pages locally in your browser. Ideal for email limits and portal uploads.</div>
+          <div>
+            <label for="compPresetSel">Compression Level</label>
+            <select id="compPresetSel">
+              <option value="0.45|1.05">Strong (Smallest file · 45%)</option>
+              <option value="0.65|1.25" selected>Balanced (Recommended · 65%)</option>
+              <option value="0.82|1.6">High Quality (Sharp text · 82%)</option>
+            </select>
+          </div>
+          <button id="compressPdfBtn" class="btn btn-primary btn-sm" type="button">Compress &amp; Download</button>
+          <div id="compResult" class="result-stat hidden"></div>
+        </div>
+
+        <div class="subcard" style="display:flex;flex-direction:column;gap:10px;">
+          <div style="font-size:14px;font-weight:600;color:var(--strong);">Images → PDF</div>
+          <div class="hint">Combine multiple JPG / PNG photos, receipts, or scans into a single clean PDF offline.</div>
+          <input id="imgToPdfInp" type="file" accept="image/png,image/jpeg" multiple class="hidden">
+          <button id="imgToPdfBtn" class="btn btn-green btn-sm" type="button">Select Images &amp; Create PDF</button>
+          <div id="imgToPdfStatus" class="status-msg" style="margin-top:0;"></div>
+        </div>
+
+        <div class="subcard" style="display:flex;flex-direction:column;gap:10px;">
+          <div style="font-size:14px;font-weight:600;color:var(--strong);">PDF → High-Res Images</div>
+          <div class="hint">Export active PDF pages as sharp 2× PNG or JPG images with instant previews.</div>
+          <div class="grid2">
+            <div>
+              <label for="imgExportFmt">Format</label>
+              <select id="imgExportFmt">
+                <option value="image/png">PNG</option>
+                <option value="image/jpeg">JPG</option>
+              </select>
+            </div>
+            <div>
+              <label for="imgExportRange">Pages</label>
+              <input id="imgExportRange" type="text" placeholder="All">
+            </div>
+          </div>
+          <button id="pdfToImgBtn" class="btn btn-slate btn-sm" type="button">Export Pages as Images</button>
+        </div>
+      </div>
+      <div id="imgExportGrid" class="img-export-grid"></div>
+      <div id="compStatus" class="status-msg"></div>
+    </section>
+
+    <!-- 5. QUIET READER -->
+    <section id="panel-reader" class="card panel">
+      <div class="toolbar">
+        <div class="tool-seg" id="readerModeSeg">
+          <button class="active" data-mode="light" type="button">Light</button>
+          <button data-mode="dark" type="button">Dark</button>
+          <button data-mode="sepia" type="button">Sepia</button>
+        </div>
+        <div class="row">
+          <button id="readerPrevBtn" class="btn btn-slate btn-xs" type="button">← Prev</button>
+          <span id="readerPageLabel" class="hint" style="font-weight:600;">Page 1 / 1</span>
+          <button id="readerNextBtn" class="btn btn-slate btn-xs" type="button">Next →</button>
+          <select id="readerZoomSel" style="width:86px;padding:5px 8px;font-size:11.5px;">
+            <option value="0.85">85%</option>
+            <option value="1.15" selected>115%</option>
+            <option value="1.45">145%</option>
+            <option value="1.85">185%</option>
+          </select>
+        </div>
+      </div>
+      <div id="readerEmpty" class="empty-state">Load any PDF to read distraction-free in Light, Dark, or warm Sepia eye-care mode — zero pop-ups.</div>
+      <div id="readerStage" class="canvas-stage reader-light hidden">
+        <div class="canvas-wrap"><canvas id="readerCanvas"></canvas></div>
+      </div>
+    </section>
+
+    <!-- 6. AI STUDIO (OPT-IN BYOK) -->
+    <section id="panel-ai" class="card panel">
+      <div class="notice" style="margin-bottom:14px;">
+        <b>Zero Automatic Pop-Ups:</b> Nothing leaves your browser unless you explicitly click an AI button below. Uses your own free or paid API key stored strictly in <code style="font-family:ui-monospace,monospace;">localStorage</code>.
+      </div>
+      <div class="grid2" style="margin-bottom:12px;">
+        <div>
+          <label for="aiQuestionInp">Ask a Question about this PDF</label>
+          <input id="aiQuestionInp" type="text" placeholder="e.g. What is the total due and payment deadline?">
+        </div>
+        <div>
+          <label for="aiLangSel">Parallel Translate Target Language</label>
+          <select id="aiLangSel">
+            <option value="Chinese Simplified">Chinese Simplified (简体中文)</option>
+            <option value="Bahasa Melayu">Bahasa Melayu</option>
+            <option value="English">English</option>
+            <option value="Japanese">Japanese</option>
+          </select>
+        </div>
+      </div>
+      <div class="row">
+        <button id="aiSumBtn" class="btn btn-primary btn-sm" type="button">Summarize with [Page X]</button>
+        <button id="aiQaBtn" class="btn btn-slate btn-sm" type="button">Ask Question</button>
+        <button id="aiTransBtn" class="btn btn-slate btn-sm" type="button">Parallel Translate</button>
+        <button id="aiCsvBtn" class="btn btn-green btn-sm" type="button">Extract Invoice → CSV</button>
+      </div>
+      <div id="aiStatus" class="status-msg"></div>
+      <div id="aiOutWrap" class="hidden">
+        <div class="row" style="justify-content:flex-end;margin-top:8px;">
+          <button id="aiCopyBtn" class="btn btn-slate btn-xs" type="button">Copy Output</button>
+          <button id="aiDownloadCsvBtn" class="btn btn-green btn-xs hidden" type="button">Download CSV</button>
+        </div>
+        <div id="aiOutput" class="ai-out"></div>
+      </div>
+    </section>
+
+    <footer>
+      <strong>Zero-Upload Guarantee:</strong> QuietPDF Studio processes all PDFs locally via bundled <code>pdf-lib</code> and <code>pdf.js</code>.
+      &nbsp;·&nbsp; <a href="../quietpdf-studio.html">Privacy Policy</a>
+      &nbsp;·&nbsp; <a href="../index.html">All Tools</a>
+    </footer>
+  </main>
+
+  <!-- BYOK AI Key Modal -->
+  <div id="aiModal" class="modal-bg">
+    <div class="modal">
+      <div class="row" style="justify-content:space-between;">
+        <h3>BYOK AI Settings (Local Only)</h3>
+        <button id="closeAiModal" class="btn btn-slate btn-xs" type="button">Close</button>
+      </div>
+      <div class="hint">Your API key stays inside this browser's local storage and goes directly to your chosen provider when you click an AI button.</div>
+      <div>
+        <label for="aiProvSel">AI Provider</label>
+        <select id="aiProvSel"></select>
+      </div>
+      <div>
+        <label for="aiModelInp">Model</label>
+        <input id="aiModelInp" type="text" placeholder="gemini-3.5-flash-lite">
+      </div>
+      <div>
+        <label for="aiKeyInp">API Key</label>
+        <input id="aiKeyInp" type="password" placeholder="AIzaSy...">
+      </div>
+      <div id="aiDocsHint" class="hint"></div>
+      <div class="row">
+        <button id="saveAiBtn" class="btn btn-primary" style="flex:1;" type="button">Save Key Locally</button>
+        <button id="clearAiBtn" class="btn btn-slate" type="button">Clear</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Pro Lifetime $14.90 Modal -->
+  <div id="proModal" class="modal-bg">
+    <div class="modal">
+      <div class="row" style="justify-content:space-between;">
+        <h3>QuietPDF Studio Pro — $14.90 Lifetime</h3>
+        <button id="closeProModal" class="btn btn-slate btn-xs" type="button">Close</button>
+      </div>
+      <div class="hint" style="line-height:1.6;">
+        • <b style="color:var(--strong);">Free Forever:</b> Merge up to 3 PDFs, reorder/rotate/split, fill &amp; sign, image ↔ PDF, and Quiet Reader (Light / Dark / Sepia). Zero ads, zero accounts.<br>
+        • <b style="color:var(--strong);">Pro ($14.90 one-time · NO subscription):</b> Unlimited batch merges, True Permanent Redaction, local signature &amp; stamp vault, strong compression, and BYOK AI Studio (summary, Q&amp;A, translate, invoice CSV).
+      </div>
+      <div class="notice-warn">No 7-day trial traps. No recurring charges. Gumroad license checkout coming soon — all features are currently unlocked in v1.0.0 beta so you can test everything offline.</div>
+      <button id="closeProModal2" class="btn btn-primary" type="button">Got it</button>
+    </div>
+  </div>
+
+  <script src="./vendor/pdf-lib.min.js"></script>
+  <script src="./vendor/pdf.min.js"></script>
+  <script src="./pdf_core.js?v=1.0.0"></script>
+  <script src="./ai_bridge.js?v=1.0.0"></script>
+  <script src="./app.js?v=1.0.0"></script>
+</body>
+</html>
