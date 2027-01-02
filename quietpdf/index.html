@@ -13,7 +13,7 @@
       } catch (e) {}
     })();
   </script>
-  <link rel="stylesheet" href="styles.css?v=1.1.0">
+  <link rel="stylesheet" href="styles.css?v=1.2.0">
 </head>
 <body>
   <header class="topbar">
@@ -34,11 +34,12 @@
         </svg>
         <div class="brand-name">
           <span>QuietPDF Studio</span>
-          <span class="ver-pill">v1.1.0</span>
+          <span class="ver-pill">v1.2.0</span>
         </div>
-        <span class="offline-pill hide-sm"><span class="dot"></span>Offline Ready · 0 Bytes Uploaded</span>
+        <span class="offline-pill hide-sm"><span class="dot"></span>Offline Ready · 0 Uploads</span>
       </div>
       <div class="nav-actions">
+        <span id="quotaPill" class="badge badge-green hide-sm" title="Free full-power exports remaining">50 / 50 Free</span>
         <button id="themeToggleBtn" class="theme-seg" type="button" title="Switch Light / Space Black">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
           <span id="themeToggleLabel">Dark</span>
@@ -80,16 +81,136 @@
 
     <!-- Segmented Workspace Tabs -->
     <div class="seg-tabs" role="tablist">
-      <button class="seg-tab active" data-tab="organize" type="button">Organize</button>
-      <button class="seg-tab" data-tab="sign" type="button">Fill &amp; Sign</button>
+      <button class="seg-tab active" data-tab="edit" type="button">Edit &amp; Sign</button>
+      <button class="seg-tab" data-tab="organize" type="button">Organize</button>
       <button class="seg-tab" data-tab="redact" type="button">Redact &amp; Stamp</button>
       <button class="seg-tab" data-tab="compress" type="button">Compress &amp; Convert</button>
       <button class="seg-tab" data-tab="reader" type="button">Quiet Reader</button>
       <button class="seg-tab" data-tab="ai" type="button">AI Studio</button>
     </div>
 
-    <!-- 1. ORGANIZE -->
-    <section id="panel-organize" class="card panel active">
+    <!-- 1. SEJDA-STYLE ALL-IN-ONE EDIT & SIGN -->
+    <section id="panel-edit" class="card panel active" style="padding:14px 16px;">
+      <div id="sejdaToolbar" class="sj-toolbar hidden">
+        <div class="sj-tools">
+          <button id="sjTextBtn" class="sj-btn active" data-tool-btn="text" type="button" title="Edit existing text or add new text"><b>T</b> Text</button>
+
+          <div class="sj-pop-anchor">
+            <button id="sjSignPopBtn" class="sj-btn" data-tool-btn="sig" type="button">✍ Sign ▾</button>
+            <div id="sjSignPop" class="sj-popover" style="width:310px;">
+              <div class="row" style="justify-content:space-between;margin-bottom:8px;">
+                <b style="font-size:12px;color:var(--strong);">Create Signature</b>
+                <div class="tool-seg" id="sjSigModeSeg" style="padding:2px;">
+                  <button class="active" data-mode="draw" type="button" style="padding:2px 8px;font-size:10.5px;">Draw</button>
+                  <button data-mode="type" type="button" style="padding:2px 8px;font-size:10.5px;">Type</button>
+                  <button data-mode="upload" type="button" style="padding:2px 8px;font-size:10.5px;">Upload</button>
+                </div>
+              </div>
+              <div id="sjSigDraw">
+                <canvas id="sjSigPad" class="sig-pad" width="520" height="200" style="height:105px;"></canvas>
+                <div class="row" style="justify-content:space-between;margin-top:8px;">
+                  <div class="row" style="gap:5px;">
+                    <button class="ink-dot active" data-ink="#0a0a0c" style="background:#0a0a0c;" type="button"></button>
+                    <button class="ink-dot" data-ink="#0051a8" style="background:#0051a8;" type="button"></button>
+                    <button class="ink-dot" data-ink="#d70015" style="background:#d70015;" type="button"></button>
+                  </div>
+                  <div class="row">
+                    <button id="sjClearSigBtn" class="btn btn-slate btn-xs" type="button">Clear</button>
+                    <button id="sjSaveDrawSigBtn" class="btn btn-primary btn-xs" type="button">Use</button>
+                  </div>
+                </div>
+              </div>
+              <div id="sjSigType" class="hidden">
+                <input id="sjSigTypeInp" type="text" placeholder="Type your name" value="Alex Tan" style="margin-bottom:7px;padding:6px 9px;font-size:12.5px;">
+                <div class="sig-style-grid">
+                  <button class="sig-style-btn active" data-style="script" type="button"><span style="font-family:'Segoe Script','Lucida Handwriting','Brush Script MT',cursive;font-style:italic;font-size:17px;">Alex Tan</span><small>Script</small></button>
+                  <button class="sig-style-btn" data-style="modern" type="button"><span style="font-family:'Segoe Print','Bradley Hand',cursive;font-style:italic;font-weight:700;font-size:16px;">Alex Tan</span><small>Modern</small></button>
+                  <button class="sig-style-btn" data-style="formal" type="button"><span style="font-family:'Georgia','Times New Roman',serif;font-style:italic;font-weight:600;font-size:17px;">Alex Tan</span><small>Formal</small></button>
+                </div>
+                <div class="row" style="justify-content:space-between;margin-top:8px;">
+                  <div class="row" style="gap:5px;">
+                    <button class="ink-dot active" data-ink="#0a0a0c" style="background:#0a0a0c;" type="button"></button>
+                    <button class="ink-dot" data-ink="#0051a8" style="background:#0051a8;" type="button"></button>
+                    <button class="ink-dot" data-ink="#d70015" style="background:#d70015;" type="button"></button>
+                  </div>
+                  <button id="sjSaveTypeSigBtn" class="btn btn-primary btn-xs" type="button">Use</button>
+                </div>
+              </div>
+              <div id="sjSigUpload" class="hidden" style="text-align:center;padding:12px 4px;">
+                <input id="sjUploadSigInp" type="file" accept="image/png,image/jpeg" class="hidden">
+                <button id="sjUploadSigBtn" class="btn btn-slate btn-xs" type="button">Choose PNG / JPG</button>
+              </div>
+              <label style="margin-top:9px;">Saved Signatures</label>
+              <div id="sjVaultStrip" class="vault-strip"></div>
+            </div>
+          </div>
+
+          <input id="sjImageInp" type="file" accept="image/png,image/jpeg" class="hidden">
+          <button id="sjImageBtn" class="sj-btn" type="button" title="Insert image onto page">🖼 Images</button>
+
+          <div class="sj-pop-anchor">
+            <button id="sjFormsPopBtn" class="sj-btn" data-tool-btn="check,cross,circle,date" type="button">☑ Forms ▾</button>
+            <div id="sjFormsPop" class="sj-popover sj-menu">
+              <button data-pick-tool="check" type="button">✓ &nbsp;Checkmark</button>
+              <button data-pick-tool="cross" type="button">✕ &nbsp;Cross mark</button>
+              <button data-pick-tool="circle" type="button">○ &nbsp;Circle</button>
+              <button data-pick-tool="date" type="button">📅 Date stamp</button>
+            </div>
+          </div>
+
+          <button id="sjWhiteoutBtn" class="sj-btn" data-tool-btn="whiteout" type="button" title="Cover typos with white block">▭ Whiteout</button>
+
+          <div class="sj-pop-anchor">
+            <button id="sjAnnotatePopBtn" class="sj-btn" data-tool-btn="highlight,freehand" type="button">🖍 Annotate ▾</button>
+            <div id="sjAnnotatePop" class="sj-popover sj-menu" style="width:205px;">
+              <div class="sj-menu-lbl">Highlight (Drag over text)</div>
+              <div class="row" style="gap:6px;padding:4px 8px 8px;">
+                <button class="ink-dot" data-pick-tool="highlight" data-hl-color="#ffe500" style="background:#ffe500;" type="button" title="Yellow"></button>
+                <button class="ink-dot" data-pick-tool="highlight" data-hl-color="#7cf59b" style="background:#7cf59b;" type="button" title="Green"></button>
+                <button class="ink-dot" data-pick-tool="highlight" data-hl-color="#ff9ec7" style="background:#ff9ec7;" type="button" title="Pink"></button>
+                <button class="ink-dot" data-pick-tool="highlight" data-hl-color="#8fd3ff" style="background:#8fd3ff;" type="button" title="Blue"></button>
+              </div>
+              <div class="sj-menu-lbl">Freehand Pen</div>
+              <div class="row" style="gap:6px;padding:4px 8px 4px;">
+                <button class="ink-dot" data-pick-tool="freehand" data-pen-color="#0071e3" style="background:#0071e3;" type="button" title="Blue Pen"></button>
+                <button class="ink-dot" data-pick-tool="freehand" data-pen-color="#d70015" style="background:#d70015;" type="button" title="Red Pen"></button>
+                <button class="ink-dot" data-pick-tool="freehand" data-pen-color="#1d1d1f" style="background:#1d1d1f;" type="button" title="Black Pen"></button>
+                <button class="ink-dot" data-pick-tool="freehand" data-pen-color="#1e9e49" style="background:#1e9e49;" type="button" title="Green Pen"></button>
+              </div>
+            </div>
+          </div>
+
+          <div class="sj-pop-anchor">
+            <button id="sjShapesPopBtn" class="sj-btn" data-tool-btn="rect,circle,arrow,line" type="button">◇ Shapes ▾</button>
+            <div id="sjShapesPop" class="sj-popover sj-menu">
+              <button data-pick-tool="rect" data-shape-color="#0071e3" type="button">▭ &nbsp;Rectangle</button>
+              <button data-pick-tool="circle" data-shape-color="#0071e3" type="button">○ &nbsp;Circle / Ellipse</button>
+              <button data-pick-tool="arrow" data-shape-color="#d70015" type="button">↗ &nbsp;Arrow</button>
+              <button data-pick-tool="line" data-shape-color="#1d1d1f" type="button">─ &nbsp;Straight Line</button>
+            </div>
+          </div>
+
+          <button id="sjUndoBtn" class="sj-btn" type="button" title="Undo last edit">↩ Undo</button>
+        </div>
+
+        <div class="row">
+          <select id="sjZoomSel" style="width:74px;padding:4px 7px;font-size:11px;">
+            <option value="0.85">85%</option>
+            <option value="1.0">100%</option>
+            <option value="1.12" selected>112%</option>
+            <option value="1.4">140%</option>
+          </select>
+        </div>
+      </div>
+
+      <div id="sejdaToolHint" class="hint" style="text-align:center;margin:6px 0 10px;min-height:16px;"></div>
+      <div id="editEmpty" class="empty-state">Load one or more PDFs above — or click <b>Try Sample 3-Page PDF</b> — to edit existing text inline, sign, highlight, draw shapes, insert images, or add blank pages across all pages in one smooth scrolling view.</div>
+      <div id="sejdaPagesStack" class="sj-pages-stack"></div>
+      <div id="editStatus" class="status-msg" style="text-align:center;"></div>
+    </section>
+
+    <!-- 2. ORGANIZE -->
+    <section id="panel-organize" class="card panel">
       <div class="toolbar">
         <div>
           <div style="font-size:15px;font-weight:600;color:var(--strong);">Merge, Reorder, Rotate &amp; Split</div>
@@ -396,6 +517,11 @@
     </footer>
   </main>
 
+  <!-- Floating Sejda-style bottom Apply changes bar -->
+  <div id="sejdaApplyBar" class="sj-apply-bar hidden">
+    <button id="sejdaApplyBtn" class="btn btn-green" type="button">Apply changes →</button>
+  </div>
+
   <!-- BYOK AI Key Modal -->
   <div id="aiModal" class="modal-bg">
     <div class="modal">
@@ -432,8 +558,8 @@
         <button id="closeProModal" class="btn btn-slate btn-xs" type="button">Close</button>
       </div>
       <div class="hint" style="line-height:1.6;">
-        • <b style="color:var(--strong);">Free Forever:</b> Merge up to 3 PDFs, reorder/rotate/split, fill &amp; sign (1 saved signature), watermark export, image ↔ PDF, and Quiet Reader (Light / Dark / Sepia). Zero ads, zero accounts.<br>
-        • <b style="color:var(--strong);">Pro ($14.90 one-time · NO subscription):</b> Unlimited batch merges (&gt;3 PDFs), True Permanent Redaction export, unlimited Signature &amp; Stamp Vault, local PDF compression, and opt-in BYOK AI Studio.
+        • <b style="color:var(--strong);">50 Free Full-Power Uses:</b> Every tool is 100% unlocked for your first 50 exports — Edit existing PDF text, Fill &amp; Sign, Whiteout, Highlights, Shapes, Merge, True Permanent Redaction, Compression, and BYOK AI Studio.<br>
+        • <b style="color:var(--strong);">Pro ($14.90 one-time · NO subscription):</b> Unlimited lifetime exports forever with a single Gumroad License Key. Zero accounts, zero monthly charges.
       </div>
 
       <div id="proFreeBox" style="display:flex;flex-direction:column;gap:10px;">
@@ -466,8 +592,10 @@
 
   <script src="./vendor/pdf-lib.min.js"></script>
   <script src="./vendor/pdf.min.js"></script>
-  <script src="./pdf_core.js?v=1.1.0"></script>
-  <script src="./ai_bridge.js?v=1.1.0"></script>
-  <script src="./app.js?v=1.1.0"></script>
+  <script src="./quota_manager.js?v=1.2.0"></script>
+  <script src="./pdf_core.js?v=1.2.0"></script>
+  <script src="./editor_sejda.js?v=1.2.0"></script>
+  <script src="./ai_bridge.js?v=1.2.0"></script>
+  <script src="./app.js?v=1.2.0"></script>
 </body>
 </html>

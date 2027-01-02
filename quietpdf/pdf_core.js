@@ -310,14 +310,289 @@
     return outDoc.save();
   }
 
+  async function extractEditableTextBlocks(pdfDoc, pageNum, rotationDelta = 0) {
+    const pdfjs = getPdfJs();
+    const page = await pdfDoc.getPage(pageNum);
+    const baseRot = page.rotate || 0;
+    const viewport = page.getViewport({ scale: 1.0, rotation: (baseRot + rotationDelta + 360) % 360 });
+    const tc = await page.getTextContent();
+    const styles = tc.styles || {};
+    const rawRuns = [];
+
+    for (const item of tc.items || []) {
+      const s = String(item.str || "");
+      if (!s.trim()) continue;
+      const tx = pdfjs.Util.transform(viewport.transform, item.transform);
+      const x = tx[4];
+      const baselineY = tx[5];
+      const fontH = Math.max(6, Math.hypot(tx[2], tx[3]) || Math.abs(item.height) || 11);
+      const w = Math.max(4, Math.abs(item.width || 0));
+      const topY = baselineY - fontH * 0.88;
+      const sty = styles[item.fontName] || {};
+      const family = String(sty.fontFamily || item.fontName || "").toLowerCase();
+      const isBold = /bold|black|heavy|medi|semi/i.test(String(item.fontName || "") + " " + family);
+
+      rawRuns.push({
+        text: s,
+        x,
+        y: topY,
+        baselineY,
+        w,
+        h: fontH * 1.18,
+        fontSize: fontH,
+        isBold
+      });
+    }
+
+    // Group adjacent text runs on the same baseline into editable lines/phrases
+    rawRuns.sort((a, b) => (Math.abs(a.baselineY - b.baselineY) < 4.5 ? a.x - b.x : a.baselineY - b.baselineY));
+    const lines = [];
+    for (const r of rawRuns) {
+      const prev = lines[lines.length - 1];
+      if (
+        prev &&
+        Math.abs(prev.baselineY - r.baselineY) < Math.max(4.5, prev.fontSize * 0.35) &&
+        (r.x - (prev.x + prev.w)) < Math.max(16, prev.fontSize * 1.8) &&
+        (r.x - (prev.x + prev.w)) > -8
+      ) {
+        const gap = r.x - (prev.x + prev.w);
+        const needSpace = gap > prev.fontSize * 0.18 && !prev.text.endsWith(" ") && !r.text.startsWith(" ");
+        prev.text += (needSpace ? " " : "") + r.text;
+        const right = Math.max(prev.x + prev.w, r.x + r.w);
+        prev.y = Math.min(prev.y, r.y);
+        prev.w = right - prev.x;
+        prev.h = Math.max(prev.h, r.h);
+        prev.fontSize = Math.max(prev.fontSize, r.fontSize);
+        prev.isBold = prev.isBold && r.isBold;
+      } else {
+        lines.push({ ...r });
+      }
+    }
+
+    const vw = viewport.width || 595.28;
+    const vh = viewport.height || 841.89;
+    return lines.map((ln, idx) => ({
+      id: `tb_${pageNum}_${idx}`,
+      text: ln.text,
+      xPct: Math.max(0, Math.min(0.98, ln.x / vw)),
+      yPct: Math.max(0, Math.min(0.98, ln.y / vh)),
+      wPct: Math.max(0.015, Math.min(0.98, ln.w / vw)),
+      hPct: Math.max(0.014, Math.min(0.25, ln.h / vh)),
+      fontSize: Math.round(ln.fontSize * 10) / 10,
+      isBold: ln.isBold
+    }));
+  }
+
+  async function renderOverlaysOntoPage(doc, page, list, fontReg, fontBold, embedDataUrl) {
+    const { rgb } = getPdfLib();
+    const { width, height } = page.getSize();
+    if (!Array.isArray(list) || !list.length) return;
+
+    // Pass 1: Background masks (whiteout & edit_text cover rects sampled from canvas bgHex)
+    for (const ov of list) {
+      if (ov.type !== "whiteout" && ov.type !== "edit_text") continue;
+      const x = (Number(ov.xPct) || 0) * width;
+      const yTop = (Number(ov.yPct) || 0) * height;
+      const pad = ov.type === "edit_text" ? 2 : 0;
+      const w = Math.max(8, (Number(ov.wPct) || 0.18) * width) + pad * 2;
+      const h = Math.max(8, (Number(ov.hPct) || 0.032) * height) + pad * 2;
+      const bg = ov.type === "edit_text" ? hexToRgb01(ov.bgHex || "#ffffff") : { r: 1, g: 1, b: 1 };
+      page.drawRectangle({
+        x: Math.max(0, x - pad),
+        y: Math.max(0, height - yTop - h + pad),
+        width: w,
+        height: h,
+        color: rgb(bg.r, bg.g, bg.b)
+      });
+    }
+
+    // Pass 2: Translucent highlighter strokes
+    for (const ov of list) {
+      if (ov.type !== "highlight") continue;
+      const x = (Number(ov.xPct) || 0) * width;
+      const yTop = (Number(ov.yPct) || 0) * height;
+      const w = Math.max(8, (Number(ov.wPct) || 0.16) * width);
+      const h = Math.max(6, (Number(ov.hPct) || 0.025) * height);
+      const c = hexToRgb01(ov.colorHex || "#ffe500");
+      page.drawRectangle({
+        x,
+        y: Math.max(0, height - yTop - h),
+        width: w,
+        height: h,
+        color: rgb(c.r, c.g, c.b),
+        opacity: 0.34
+      });
+    }
+
+    // Pass 3: Foreground content (images, signatures, shapes, vectors, freehand, text)
+    for (const ov of list) {
+      if (ov.type === "whiteout" || ov.type === "highlight") continue;
+      const x = (Number(ov.xPct) || 0) * width;
+      const yTop = (Number(ov.yPct) || 0) * height;
+
+      if ((ov.type === "sig" || ov.type === "image") && ov.dataUrl) {
+        const img = await embedDataUrl(ov.dataUrl);
+        const w = Math.max(20, (Number(ov.wPct) || 0.24) * width);
+        const h = Math.max(14, (Number(ov.hPct) || 0.08) * height);
+        page.drawImage(img, { x, y: Math.max(0, height - yTop - h), width: w, height: h });
+      } else if (ov.type === "rect") {
+        const w = Math.max(10, (Number(ov.wPct) || 0.16) * width);
+        const h = Math.max(10, (Number(ov.hPct) || 0.08) * height);
+        const c = hexToRgb01(ov.colorHex || "#0071e3");
+        page.drawRectangle({
+          x,
+          y: Math.max(0, height - yTop - h),
+          width: w,
+          height: h,
+          borderColor: rgb(c.r, c.g, c.b),
+          borderWidth: Math.max(1.5, Number(ov.strokeWidth) || 2.2)
+        });
+      } else if (ov.type === "circle") {
+        const w = Math.max(14, (Number(ov.wPct) || 0.045) * width);
+        const h = Math.max(14, (Number(ov.hPct) || 0.032) * height);
+        const c = hexToRgb01(ov.colorHex || "#0071e3");
+        page.drawEllipse({
+          x: x + w / 2,
+          y: Math.max(h / 2, height - yTop - h / 2),
+          xScale: w / 2,
+          yScale: h / 2,
+          borderColor: rgb(c.r, c.g, c.b),
+          borderWidth: Math.max(1.6, Math.min(3.8, Number(ov.strokeWidth) || Math.min(w, h) * 0.09))
+        });
+      } else if (ov.type === "line" || ov.type === "arrow") {
+        const x1 = (Number(ov.x1Pct) || 0) * width;
+        const y1 = height - (Number(ov.y1Pct) || 0) * height;
+        const x2 = (Number(ov.x2Pct) || 0) * width;
+        const y2 = height - (Number(ov.y2Pct) || 0) * height;
+        const c = hexToRgb01(ov.colorHex || "#d70015");
+        const col = rgb(c.r, c.g, c.b);
+        const thick = Math.max(1.6, Number(ov.strokeWidth) || 2.4);
+        page.drawLine({ start: { x: x1, y: y1 }, end: { x: x2, y: y2 }, thickness: thick, color: col });
+        if (ov.type === "arrow") {
+          const ang = Math.atan2(y2 - y1, x2 - x1);
+          const head = Math.max(9, thick * 4.5);
+          page.drawLine({
+            start: { x: x2, y: y2 },
+            end: { x: x2 - head * Math.cos(ang - Math.PI / 6), y: y2 - head * Math.sin(ang - Math.PI / 6) },
+            thickness: thick, color: col
+          });
+          page.drawLine({
+            start: { x: x2, y: y2 },
+            end: { x: x2 - head * Math.cos(ang + Math.PI / 6), y: y2 - head * Math.sin(ang + Math.PI / 6) },
+            thickness: thick, color: col
+          });
+        }
+      } else if (ov.type === "freehand" && Array.isArray(ov.points) && ov.points.length >= 2) {
+        const c = hexToRgb01(ov.colorHex || "#0071e3");
+        const col = rgb(c.r, c.g, c.b);
+        const thick = Math.max(1.4, Number(ov.strokeWidth) || 2.2);
+        for (let i = 1; i < ov.points.length; i += 1) {
+          const p0 = ov.points[i - 1];
+          const p1 = ov.points[i];
+          page.drawLine({
+            start: { x: p0.xPct * width, y: height - p0.yPct * height },
+            end: { x: p1.xPct * width, y: height - p1.yPct * height },
+            thickness: thick,
+            color: col
+          });
+        }
+      } else if (ov.type === "check") {
+        const s = Math.max(12, Math.min(72, (Number(ov.fontSize) || 18) * 1.15));
+        const c = hexToRgb01(ov.colorHex || "#1e9e49");
+        const col = rgb(c.r, c.g, c.b);
+        const yBot = Math.max(0, height - yTop - s);
+        const thick = Math.max(1.8, s * 0.14);
+        page.drawLine({ start: { x: x + s * 0.12, y: yBot + s * 0.48 }, end: { x: x + s * 0.38, y: yBot + s * 0.16 }, thickness: thick, color: col });
+        page.drawLine({ start: { x: x + s * 0.36, y: yBot + s * 0.16 }, end: { x: x + s * 0.9, y: yBot + s * 0.86 }, thickness: thick, color: col });
+      } else if (ov.type === "cross") {
+        const s = Math.max(12, Math.min(72, (Number(ov.fontSize) || 18) * 1.05));
+        const c = hexToRgb01(ov.colorHex || "#d70015");
+        const col = rgb(c.r, c.g, c.b);
+        const yBot = Math.max(0, height - yTop - s);
+        const thick = Math.max(1.8, s * 0.13);
+        page.drawLine({ start: { x: x + s * 0.18, y: yBot + s * 0.18 }, end: { x: x + s * 0.82, y: yBot + s * 0.82 }, thickness: thick, color: col });
+        page.drawLine({ start: { x: x + s * 0.18, y: yBot + s * 0.82 }, end: { x: x + s * 0.82, y: yBot + s * 0.18 }, thickness: thick, color: col });
+      } else {
+        const txt = String(ov.text || "");
+        if (!txt) continue;
+        const size = Math.max(7, Math.min(60, Number(ov.fontSize) || 14));
+        const colorHex = ov.colorHex || "#1d1d1f";
+        const c = hexToRgb01(colorHex);
+        const isBold = ov.bold !== false;
+        if (isWinAnsiSafe(txt)) {
+          page.drawText(txt, {
+            x,
+            y: Math.max(0, height - yTop - size * 0.92),
+            size,
+            font: isBold ? fontBold : fontReg,
+            color: rgb(c.r, c.g, c.b)
+          });
+        } else {
+          const r = renderTextToPng(txt, size, colorHex, isBold, 1.0);
+          const img = await embedDataUrl(r.dataUrl);
+          page.drawImage(img, {
+            x,
+            y: Math.max(0, height - yTop - r.ptHeight * 0.92),
+            width: r.ptWidth,
+            height: r.ptHeight
+          });
+        }
+      }
+    }
+  }
+
+  async function buildEditedPdf(filesMap, pageSpecs, overlaysByPageId) {
+    const { PDFDocument, StandardFonts, degrees } = getPdfLib();
+    const outDoc = await PDFDocument.create();
+    const fontReg = await outDoc.embedFont(StandardFonts.Helvetica);
+    const fontBold = await outDoc.embedFont(StandardFonts.HelveticaBold);
+    const loadedCache = new Map();
+    const pngCache = new Map();
+
+    async function embedDataUrl(url) {
+      let img = pngCache.get(url);
+      if (!img) {
+        const imgBytes = dataUrlToUint8(url);
+        img = url.startsWith("data:image/jpeg")
+          ? await outDoc.embedJpg(imgBytes)
+          : await outDoc.embedPng(imgBytes);
+        pngCache.set(url, img);
+      }
+      return img;
+    }
+
+    for (const spec of pageSpecs || []) {
+      let page;
+      if (spec.isBlank) {
+        page = outDoc.addPage([spec.width || 595.28, spec.height || 841.89]);
+      } else {
+        if (!loadedCache.has(spec.fileId)) {
+          const entry = filesMap.get(spec.fileId);
+          if (!entry) continue;
+          loadedCache.set(spec.fileId, await PDFDocument.load(entry.bytes, { ignoreEncryption: true }));
+        }
+        const srcDoc = loadedCache.get(spec.fileId);
+        if (spec.pageIndex < 0 || spec.pageIndex >= srcDoc.getPageCount()) continue;
+        const [copied] = await outDoc.copyPages(srcDoc, [spec.pageIndex]);
+        const baseRot = copied.getRotation().angle || 0;
+        copied.setRotation(degrees((baseRot + (Number(spec.rotation) || 0) + 360) % 360));
+        page = outDoc.addPage(copied);
+      }
+      const ovs = overlaysByPageId && overlaysByPageId[spec.id];
+      if (ovs && ovs.length) {
+        await renderOverlaysOntoPage(outDoc, page, ovs, fontReg, fontBold, embedDataUrl);
+      }
+    }
+    return outDoc.save();
+  }
+
   async function buildSignedPdf(sourceBytes, overlaysByPage) {
-    const { PDFDocument, StandardFonts, rgb } = getPdfLib();
+    const { PDFDocument, StandardFonts } = getPdfLib();
     const doc = await PDFDocument.load(sourceBytes, { ignoreEncryption: true });
     const fontReg = await doc.embedFont(StandardFonts.Helvetica);
     const fontBold = await doc.embedFont(StandardFonts.HelveticaBold);
     const pages = doc.getPages();
     const pngCache = new Map();
-
     async function embedDataUrl(url) {
       let img = pngCache.get(url);
       if (!img) {
@@ -329,96 +604,10 @@
       }
       return img;
     }
-
     for (const [pageNumKey, list] of Object.entries(overlaysByPage || {})) {
       const pIdx = Number(pageNumKey) - 1;
       if (pIdx < 0 || pIdx >= pages.length || !Array.isArray(list) || !list.length) continue;
-      const page = pages[pIdx];
-      const { width, height } = page.getSize();
-
-      // Pass 1: Whiteout boxes FIRST so text/signatures placed over them render cleanly on top
-      for (const ov of list) {
-        if (ov.type !== "whiteout") continue;
-        const x = (Number(ov.xPct) || 0) * width;
-        const yTop = (Number(ov.yPct) || 0) * height;
-        const w = Math.max(10, (Number(ov.wPct) || 0.18) * width);
-        const h = Math.max(8, (Number(ov.hPct) || 0.035) * height);
-        page.drawRectangle({
-          x,
-          y: Math.max(0, height - yTop - h),
-          width: w,
-          height: h,
-          color: rgb(1, 1, 1)
-        });
-      }
-
-      // Pass 2: Signatures, crisp vector marks (check/cross/circle), and WinAnsi/Unicode text
-      for (const ov of list) {
-        if (ov.type === "whiteout") continue;
-        const x = (Number(ov.xPct) || 0) * width;
-        const yTop = (Number(ov.yPct) || 0) * height;
-
-        if (ov.type === "sig" && ov.dataUrl) {
-          const img = await embedDataUrl(ov.dataUrl);
-          const w = Math.max(24, (Number(ov.wPct) || 0.24) * width);
-          const h = Math.max(14, (Number(ov.hPct) || 0.08) * height);
-          page.drawImage(img, { x, y: Math.max(0, height - yTop - h), width: w, height: h });
-        } else if (ov.type === "check") {
-          const s = Math.max(12, Math.min(72, (Number(ov.fontSize) || 18) * 1.15));
-          const c = hexToRgb01(ov.colorHex || "#1e9e49");
-          const col = rgb(c.r, c.g, c.b);
-          const yBot = Math.max(0, height - yTop - s);
-          const thick = Math.max(1.8, s * 0.14);
-          page.drawLine({ start: { x: x + s * 0.12, y: yBot + s * 0.48 }, end: { x: x + s * 0.38, y: yBot + s * 0.16 }, thickness: thick, color: col });
-          page.drawLine({ start: { x: x + s * 0.36, y: yBot + s * 0.16 }, end: { x: x + s * 0.9, y: yBot + s * 0.86 }, thickness: thick, color: col });
-        } else if (ov.type === "cross") {
-          const s = Math.max(12, Math.min(72, (Number(ov.fontSize) || 18) * 1.05));
-          const c = hexToRgb01(ov.colorHex || "#d70015");
-          const col = rgb(c.r, c.g, c.b);
-          const yBot = Math.max(0, height - yTop - s);
-          const thick = Math.max(1.8, s * 0.13);
-          page.drawLine({ start: { x: x + s * 0.18, y: yBot + s * 0.18 }, end: { x: x + s * 0.82, y: yBot + s * 0.82 }, thickness: thick, color: col });
-          page.drawLine({ start: { x: x + s * 0.18, y: yBot + s * 0.82 }, end: { x: x + s * 0.82, y: yBot + s * 0.18 }, thickness: thick, color: col });
-        } else if (ov.type === "circle") {
-          const w = Math.max(14, (Number(ov.wPct) || 0.045) * width);
-          const h = Math.max(14, (Number(ov.hPct) || 0.032) * height);
-          const c = hexToRgb01(ov.colorHex || "#0071e3");
-          page.drawEllipse({
-            x: x + w / 2,
-            y: Math.max(h / 2, height - yTop - h / 2),
-            xScale: w / 2,
-            yScale: h / 2,
-            borderColor: rgb(c.r, c.g, c.b),
-            borderWidth: Math.max(1.6, Math.min(3.5, Math.min(w, h) * 0.09))
-          });
-        } else {
-          const txt = String(ov.text || "");
-          if (!txt) continue;
-          const size = Math.max(8, Math.min(56, Number(ov.fontSize) || 14));
-          const colorHex = ov.colorHex || "#1d1d1f";
-          const c = hexToRgb01(colorHex);
-          const isBold = ov.bold !== false;
-          if (isWinAnsiSafe(txt)) {
-            page.drawText(txt, {
-              x,
-              y: Math.max(0, height - yTop - size),
-              size,
-              font: isBold ? fontBold : fontReg,
-              color: rgb(c.r, c.g, c.b)
-            });
-          } else {
-            // Unicode / CJK fallback via 3x supersampled PNG — NEVER crashes pdf-lib!
-            const r = renderTextToPng(txt, size, colorHex, isBold, 1.0);
-            const img = await embedDataUrl(r.dataUrl);
-            page.drawImage(img, {
-              x,
-              y: Math.max(0, height - yTop - r.ptHeight),
-              width: r.ptWidth,
-              height: r.ptHeight
-            });
-          }
-        }
-      }
+      await renderOverlaysOntoPage(doc, pages[pIdx], list, fontReg, fontBold, embedDataUrl);
     }
     return doc.save();
   }
@@ -575,7 +764,9 @@
     generateSamplePdfBytes,
     loadPdfDocument,
     renderPageToCanvas,
+    extractEditableTextBlocks,
     buildOrganizedPdf,
+    buildEditedPdf,
     buildSignedPdf,
     buildRedactedAndWatermarkedPdf,
     compressPdfLocally,

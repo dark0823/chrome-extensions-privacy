@@ -332,6 +332,91 @@ textarea { resize: vertical; min-height: 82px; line-height: 1.45; }
 .sig-style-btn.active { border-color: var(--accent); box-shadow: var(--ring); }
 #signCanvas { cursor: text; }
 #signCanvas.mode-sig, #signCanvas.mode-check, #signCanvas.mode-cross, #signCanvas.mode-circle, #signCanvas.mode-whiteout, #signCanvas.mode-date { cursor: crosshair; }
+
+/* Sejda-Style All-in-One Continuous-Scroll Editor (v1.2.0) */
+.sj-toolbar {
+  position: sticky; top: 62px; z-index: 45;
+  display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;
+  background: var(--nav-bg); backdrop-filter: saturate(180%) blur(18px); -webkit-backdrop-filter: saturate(180%) blur(18px);
+  border: 1px solid var(--border-hi); border-radius: 14px; padding: 7px 10px;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+}
+.sj-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
+.sj-btn {
+  border: 1px solid transparent; background: transparent; color: var(--text);
+  border-radius: 10px; padding: 6px 10px; font-size: 12px; font-weight: 600;
+  cursor: pointer; white-space: nowrap; transition: background 0.14s ease, color 0.14s ease;
+}
+.sj-btn:hover { background: var(--surface-hover); }
+.sj-btn.active { background: var(--accent-soft); color: var(--accent); border-color: rgba(0, 113, 227, 0.28); }
+.sj-pop-anchor { position: relative; display: inline-block; }
+.sj-popover {
+  display: none; position: absolute; top: calc(100% + 7px); left: 0; z-index: 80;
+  background: var(--surface); border: 1px solid var(--border-hi); border-radius: 14px;
+  padding: 10px; box-shadow: 0 12px 34px rgba(0, 0, 0, 0.18);
+}
+.sj-popover.open { display: block; }
+.sj-menu { min-width: 175px; padding: 6px; }
+.sj-menu button:not(.ink-dot) {
+  display: block; width: 100%; text-align: left; border: none; background: transparent;
+  color: var(--text); padding: 7px 10px; border-radius: 8px; font-size: 12.5px; font-weight: 500; cursor: pointer;
+}
+.sj-menu button:not(.ink-dot):hover { background: var(--surface-hover); color: var(--strong); }
+.sj-menu-lbl { font-size: 10.5px; font-weight: 600; color: var(--muted); padding: 4px 8px 2px; }
+.sj-pages-stack {
+  display: flex; flex-direction: column; align-items: center; gap: 22px;
+  background: var(--surface-2); border: 1px solid var(--border); border-radius: 16px;
+  padding: 20px 14px 88px; overflow-x: auto;
+}
+.sj-page-card { display: flex; flex-direction: column; align-items: center; gap: 7px; }
+.sj-page-bar {
+  display: inline-flex; align-items: center; gap: 8px;
+  background: var(--surface); border: 1px solid var(--border-hi); border-radius: 999px;
+  padding: 4px 10px; font-size: 11.5px; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+}
+.sj-page-num { font-weight: 700; color: var(--strong); padding-right: 4px; }
+.sj-page-actions { display: inline-flex; gap: 2px; }
+.sj-page-actions button, .sj-insert-btn {
+  border: none; background: transparent; color: var(--muted);
+  border-radius: 999px; padding: 3px 7px; font-size: 11.5px; font-weight: 600; cursor: pointer;
+}
+.sj-page-actions button:hover { background: var(--surface-hover); color: var(--strong); }
+.sj-insert-btn { color: var(--accent); border-left: 1px solid var(--border-hi); border-radius: 0 999px 999px 0; padding-left: 10px; }
+.sj-insert-btn:hover { background: var(--accent-soft); }
+.sj-page-wrap {
+  position: relative; display: inline-block; line-height: 0;
+  box-shadow: 0 12px 36px rgba(0, 0, 0, 0.14); border-radius: 4px; background: #fff;
+}
+.sj-page-wrap[data-tool="text"] { cursor: text; }
+.sj-page-wrap[data-tool="whiteout"], .sj-page-wrap[data-tool="highlight"], .sj-page-wrap[data-tool="rect"], .sj-page-wrap[data-tool="circle"], .sj-page-wrap[data-tool="arrow"], .sj-page-wrap[data-tool="line"], .sj-page-wrap[data-tool="freehand"], .sj-page-wrap[data-tool="sig"], .sj-page-wrap[data-tool="check"], .sj-page-wrap[data-tool="cross"], .sj-page-wrap[data-tool="date"] { cursor: crosshair; }
+.sejda-page-canvas { display: block; border-radius: 4px; }
+.sejda-text-layer { position: absolute; inset: 0; pointer-events: none; z-index: 4; }
+.sj-page-wrap[data-tool="text"] .sejda-text-layer { pointer-events: auto; }
+.sj-text-hit {
+  position: absolute; cursor: text; border: 1px dashed transparent; border-radius: 3px;
+  transition: border-color 0.1s ease, background 0.1s ease;
+}
+.sj-text-hit:hover { border-color: rgba(0, 113, 227, 0.65); background: rgba(0, 113, 227, 0.08); }
+.sejda-svg-layer { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 10; }
+.sj-page-wrap .overlay-layer { z-index: 11; }
+.ov-edit-mask { position: absolute; pointer-events: none; z-index: 3; }
+.ov-edited-text { z-index: 13; padding: 0 2px; }
+.ov-highlight { opacity: 0.34; border: none; padding: 0; border-radius: 2px; z-index: 6; }
+.ov-rect { background: transparent; border: 2.2px solid #0071e3; padding: 0; border-radius: 2px; z-index: 12; }
+.sj-drag-preview { position: absolute; pointer-events: none; z-index: 30; }
+.pv-whiteout { background: rgba(255, 255, 255, 0.9); border: 1.5px dashed #86868b; }
+.pv-highlight { background: rgba(255, 229, 0, 0.4); border: 1px dashed rgba(178, 130, 0, 0.7); }
+.pv-rect { border: 2px dashed #0071e3; background: rgba(0, 113, 227, 0.06); }
+.pv-circle { border: 2px dashed #0071e3; border-radius: 999px; background: rgba(0, 113, 227, 0.06); }
+.sj-apply-bar {
+  position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); z-index: 70;
+  padding: 5px; border-radius: 999px;
+  background: rgba(255, 255, 255, 0.78); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+  box-shadow: 0 10px 34px rgba(0, 0, 0, 0.2), 0 0 0 1px rgba(0, 0, 0, 0.08);
+}
+[data-theme="dark"] .sj-apply-bar { background: rgba(22, 22, 26, 0.82); box-shadow: 0 12px 38px rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(255, 255, 255, 0.14); }
+.sj-apply-bar .btn { padding: 11px 28px; font-size: 14px; font-weight: 700; }
+.badge-red { background: var(--red-soft); color: var(--red); border: 1px solid var(--red-bd); }
 .redact-rect {
   position: absolute; background: #000000; border: 1.5px solid #ff453a;
   pointer-events: none;
