@@ -7,7 +7,7 @@
   const AI_KEY_STORAGE = "ytv_byok_ai_config";
   const THEME_STORAGE = "ytv_theme";
   const state = {
-    strategy: btApi.PRESET_STRATEGIES[0],
+    strategy: null,
     aiConfig: { provider: "gemini", model: "gemini-3.5-flash-lite", apiKey: "" },
     results: [],
     activeResultIdx: 0,
@@ -72,7 +72,7 @@
     btApi.PRESET_STRATEGIES.forEach((st) => {
       const b = document.createElement("button");
       b.type = "button";
-      b.className = `chip${state.strategy.id === st.id ? " active" : ""}`;
+      b.className = `chip${state.strategy && state.strategy.id === st.id ? " active" : ""}`;
       b.textContent = st.name;
       b.addEventListener("click", () => {
         state.strategy = { ...st };
@@ -100,6 +100,7 @@
   }
 
   function syncPineCode() {
+    if (!state.strategy) return;
     const merged = getEffectiveStrategy();
     const active = state.results[state.activeResultIdx];
     const startIso = active ? new Date(active.fromTime).toISOString().slice(0, 19) + "Z" : `${$("startDateInp").value || "2020-01-01"}T00:00:00Z`;
@@ -123,7 +124,19 @@
 
   function renderStrategyCard() {
     const st = state.strategy;
+    const card = $("step2Card");
+    if (!st) {
+      if (card) card.classList.add("hidden");
+      return;
+    }
+    if (card) card.classList.remove("hidden");
     $("stratNameTitle").textContent = `${st.name}`;
+    const srcBadge = $("stratSourceBadge");
+    if (srcBadge) {
+      const isYt = st.source === "YouTube AI Extraction";
+      srcBadge.textContent = isYt ? "YouTube Extraction" : "Sample Preset";
+      srcBadge.className = isYt ? "badge badge-free" : "badge ver-pill";
+    }
     $("stratSummary").textContent = `${st.source ? `[${st.source}] ` : ""}${st.summary || ""}`;
     $("slModeSel").value = st.slMode || "atr";
     $("slMultInp").value = st.slMult || 1.5;
@@ -301,6 +314,7 @@
   }
 
   function getEffectiveStrategy() {
+    if (!state.strategy) return null;
     return {
       ...state.strategy,
       slMode: $("slModeSel").value,
@@ -319,6 +333,10 @@
   }
 
   async function runLiveBacktest() {
+    if (!state.strategy) {
+      setStatus("extractStatus", "Extract a YouTube video or choose a sample preset first.", "err");
+      return;
+    }
     const btn = $("runBtn");
     const origHtml = btn.innerHTML;
     btn.disabled = true;
@@ -425,7 +443,24 @@
     const origHtml = btn.innerHTML;
     btn.disabled = true;
     btn.textContent = "Analyzing...";
-    setStatus("extractStatus", "Sending to your BYOK AI provider...", "");
+
+    // Clear previous strategy/results so users never confuse old presets with the new video
+    state.strategy = null;
+    state.results = [];
+    state.customBars = null;
+    renderStrategyCard();
+    renderResults();
+    renderPresetChips();
+
+    const provSpec = aiApi.AI_PROVIDERS[state.aiConfig.provider] || aiApi.AI_PROVIDERS.gemini;
+    const provLabel = (provSpec.label || "AI").split(" (")[0];
+    let sec = 0;
+    const tickStatus = () => {
+      setStatus("extractStatus", `Analyzing with ${provLabel}... (${sec}s — YouTube videos typically take 20–90s)`, "");
+    };
+    tickStatus();
+    const tick = setInterval(() => { sec += 1; tickStatus(); }, 1000);
+
     try {
       const strat = await aiApi.extractStrategy(state.aiConfig, {
         ytUrl: $("ytUrlInput").value.trim(),
@@ -436,12 +471,15 @@
       state.customBars = null;
       renderStrategyCard();
       renderPresetChips();
-      setStatus("extractStatus", `✅ Extracted "${strat.name}"! Review ambiguities below & click ▶ Run Live Backtest.`, "ok");
+      setStatus("extractStatus", `✅ Extracted "${strat.name}" in ${sec}s! Review rules below & click Run Live Backtest.`, "ok");
       $("pineWrap").classList.remove("hidden");
+      const s2 = $("step2Card");
+      if (s2) s2.scrollIntoView({ behavior: "smooth", block: "nearest" });
     } catch (err) {
       setStatus("extractStatus", `❌ ${err && err.message ? err.message : String(err)}`, "err");
       if (/API Key/i.test(String(err && err.message))) $("aiModal").classList.add("show");
     } finally {
+      clearInterval(tick);
       btn.disabled = false;
       btn.innerHTML = origHtml;
     }

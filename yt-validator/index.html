@@ -12,7 +12,7 @@
       } catch (e) {}
     })();
   </script>
-  <link rel="stylesheet" href="styles.css?v=1.2.0">
+  <link rel="stylesheet" href="styles.css?v=1.2.1">
 </head>
 <body>
   <!-- Sticky macOS Frosted Topbar -->
@@ -32,7 +32,7 @@
         </svg>
         <div class="brand-name">
           <span>YT Strategy Validator</span>
-          <span class="ver-pill">v1.2</span>
+          <span class="ver-pill">v1.2.1</span>
         </div>
       </div>
       <div class="nav-actions">
@@ -81,14 +81,15 @@
           <textarea id="transcriptInput" placeholder="Paste YouTube transcript or describe the strategy rules (entry, stop loss, take profit, filters)..."></textarea>
         </div>
       </div>
+      <div class="hint" style="margin-top:14px;margin-bottom:-6px;font-size:11.5px;">Or test a built-in sample preset (optional):</div>
       <div class="chips" id="presetChips"></div>
       <div id="extractStatus" class="status-msg"></div>
     </section>
 
     <!-- STEP 2: Strategy Card + Ambiguities + Params + Pine v6 -->
-    <section class="card">
+    <section id="step2Card" class="card hidden">
       <div class="step-hdr">
-        <div class="step-title"><span class="step-num">2</span><span id="stratNameTitle">Strategy Rules &amp; Execution Parameters</span></div>
+        <div class="step-title"><span class="step-num">2</span><span id="stratNameTitle">Strategy Rules &amp; Execution Parameters</span><span id="stratSourceBadge" class="badge" style="margin-left:2px;"></span></div>
         <div class="row">
           <button id="togglePineBtn" class="btn btn-slate btn-sm" type="button">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
@@ -369,10 +370,10 @@
     </div>
   </div>
 
-  <script src="candle_data.js?v=1.2.0"></script>
-  <script src="backtest_engine.js?v=1.2.0"></script>
-  <script src="ai_extractor.js?v=1.2.0"></script>
-  <script src="xlsx_ledger.js?v=1.2.0"></script>
-  <script src="app.js?v=1.2.0"></script>
+  <script src="candle_data.js?v=1.2.1"></script>
+  <script src="backtest_engine.js?v=1.2.1"></script>
+  <script src="ai_extractor.js?v=1.2.1"></script>
+  <script src="xlsx_ledger.js?v=1.2.1"></script>
+  <script src="app.js?v=1.2.1"></script>
 </body>
 </html>

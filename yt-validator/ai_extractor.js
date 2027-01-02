@@ -266,17 +266,33 @@
     '{"name":"...","summary":"...","ambiguities":["..."],"slMode":"atr|pct|swing","slMult":1.5,"tpMode":"rr","tpMult":2.0,"beAtR":1.0,"maxHoldBars":60,"longConditions":[{"type":"ema_cross_above","fast":20,"slow":50}],"shortConditions":[{"type":"ema_cross_below","fast":20,"slow":50}]}'
   ].join("\n");
 
+  function normalizeYouTubeUrl(rawUrl) {
+    const s = String(rawUrl || "").trim();
+    if (!s) return "";
+    const patterns = [
+      /(?:https?:\/\/)?(?:www\.|m\.)?youtube\.com\/watch\?[^#]*\bv=([A-Za-z0-9_-]{11})/i,
+      /(?:https?:\/\/)?youtu\.be\/([A-Za-z0-9_-]{11})/i,
+      /(?:https?:\/\/)?(?:www\.|m\.)?youtube\.com\/(?:shorts|live)\/([A-Za-z0-9_-]{11})/i
+    ];
+    for (const re of patterns) {
+      const m = s.match(re);
+      if (m && m[1]) return `https://www.youtube.com/watch?v=${m[1]}`;
+    }
+    return "";
+  }
+
   async function extractStrategy(config, input) {
     const cfg = config || {};
     const provId = AI_PROVIDERS[cfg.provider] ? cfg.provider : "gemini";
     const apiKey = String(cfg.apiKey || "").trim();
     const model = String(cfg.model || AI_PROVIDERS[provId].defaultModel).trim();
     const ytUrl = String((input && input.ytUrl) || "").trim();
+    const canonicalYtUrl = normalizeYouTubeUrl(ytUrl);
     const transcript = String((input && input.transcript) || "").trim();
     const titleHint = String((input && input.title) || "").trim();
 
     if (!apiKey) {
-      throw new Error("Please configure your BYOK AI API Key first (top-right 🔑 AI Key button).");
+      throw new Error("Please configure your BYOK AI API Key first (top-right AI Key button).");
     }
     if (!ytUrl && !transcript) {
       throw new Error("Paste a YouTube video URL or strategy transcript/notes first.");
@@ -287,7 +303,7 @@
 
     const userPrompt = [
       titleHint ? `Video Title: ${titleHint}` : "",
-      ytUrl ? `YouTube URL: ${ytUrl}` : "",
+      (canonicalYtUrl || ytUrl) ? `YouTube URL: ${canonicalYtUrl || ytUrl}` : "",
       transcript ? `Transcript / Strategy Notes:\n${transcript.slice(0, 12000)}` : "Analyze this YouTube trading strategy video and extract its concrete entry, stop-loss, take-profit rules, plus any vague/discretionary ambiguities."
     ].filter(Boolean).join("\n\n");
 
@@ -299,8 +315,8 @@
       const cleanModel = model.replace(/^(?:models|google)\//i, "").trim();
       url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(cleanModel)}:generateContent?key=${encodeURIComponent(apiKey)}`;
       const parts = [];
-      if (ytUrl && /^https?:\/\/(?:www\.)?(?:youtube\.com\/watch|youtu\.be\/)/i.test(ytUrl)) {
-        parts.push({ fileData: { fileUri: ytUrl } });
+      if (canonicalYtUrl) {
+        parts.push({ fileData: { fileUri: canonicalYtUrl } });
       }
       parts.push({ text: userPrompt });
       body = {
@@ -338,8 +354,9 @@
       };
     }
 
+    const timeoutMs = (provId === "gemini" && canonicalYtUrl) ? 150000 : 60000;
     const ctrl = new AbortController();
-    const timer = setTimeout(() => ctrl.abort(), 45000);
+    const timer = setTimeout(() => ctrl.abort(), timeoutMs);
     try {
       const resp = await fetch(url, { method: "POST", headers, body: JSON.stringify(body), signal: ctrl.signal });
       if (!resp.ok) {
@@ -358,6 +375,11 @@
       }
       const parsed = extractJsonBlock(text);
       return sanitizeStrategy(parsed, titleHint);
+    } catch (err) {
+      if ((err && err.name === "AbortError") || /aborted/i.test(String(err && err.message))) {
+        throw new Error(`AI request timed out after ${Math.round(timeoutMs / 1000)}s — longer YouTube videos can take extra time for Gemini to process. Try again, or click '+ Paste Transcript or Strategy Notes' above for an instant 3-second extraction.`);
+      }
+      throw err;
     } finally {
       clearTimeout(timer);
     }
@@ -365,6 +387,7 @@
 
   return {
     AI_PROVIDERS,
+    normalizeYouTubeUrl,
     generatePineScriptFromConfig,
     sanitizeStrategy,
     extractJsonBlock,
