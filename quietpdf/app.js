@@ -7,7 +7,32 @@
   const AI_KEY = "qpdf_byok_ai";
   const VAULT_KEY = "qpdf_sig_vault";
   const LICENSE_KEY = "qpdf_pro_license";
+  const CUSTOM_LANGS_KEY = "qpdf_custom_langs";
+  const LAST_LANG_KEY = "qpdf_ai_lang";
   const GUMROAD_PRODUCT_ID = "jhdp7m4OKWzRNOWAqf0ytg==";
+
+  const BUILTIN_AI_LANGS = [
+    { value: "English", label: "English" },
+    { value: "Chinese Simplified (简体中文)", label: "Chinese Simplified (简体中文)" },
+    { value: "Chinese Traditional (繁體中文)", label: "Chinese Traditional (繁體中文)" },
+    { value: "Bahasa Melayu", label: "Bahasa Melayu" },
+    { value: "Bahasa Indonesia", label: "Bahasa Indonesia" },
+    { value: "Japanese (日本語)", label: "Japanese (日本語)" },
+    { value: "Korean (한국어)", label: "Korean (한국어)" },
+    { value: "Thai (ภาษาไทย)", label: "Thai (ภาษาไทย)" },
+    { value: "Vietnamese (Tiếng Việt)", label: "Vietnamese (Tiếng Việt)" },
+    { value: "Tamil (தமிழ்)", label: "Tamil (தமிழ்)" },
+    { value: "Tagalog / Filipino", label: "Tagalog / Filipino" },
+    { value: "Spanish (Español)", label: "Spanish (Español)" },
+    { value: "French (Français)", label: "French (Français)" },
+    { value: "German (Deutsch)", label: "German (Deutsch)" },
+    { value: "Portuguese (Português)", label: "Portuguese (Português)" },
+    { value: "Italian (Italiano)", label: "Italian (Italiano)" },
+    { value: "Arabic (العربية)", label: "Arabic (العربية)" },
+    { value: "Hindi (हिन्दी)", label: "Hindi (हिन्दी)" },
+    { value: "Russian (Русский)", label: "Russian (Русский)" },
+    { value: "Turkish (Türkçe)", label: "Turkish (Türkçe)" }
+  ];
 
   const state = {
     files: new Map(),         // fileId -> { id, name, bytes, pdfDoc, numPages }
@@ -494,6 +519,93 @@
     if (e.key === "ArrowRight") { state.readerPage += 1; renderReaderPage(); }
   });
 
+  // --- AI Studio Custom Language Builder (20 built-in + user-defined) ---
+  function loadCustomLangs() {
+    try {
+      const arr = JSON.parse(localStorage.getItem(CUSTOM_LANGS_KEY) || "[]");
+      return Array.isArray(arr) ? arr.filter((s) => typeof s === "string" && s.trim()) : [];
+    } catch (_e) { return []; }
+  }
+  function saveCustomLangs(arr) {
+    try { localStorage.setItem(CUSTOM_LANGS_KEY, JSON.stringify(arr.slice(0, 30))); } catch (_e) {}
+  }
+  function renderAiLangSelect(forceSelectedValue = "") {
+    const sel = $("aiLangSel");
+    const chips = $("customLangChips");
+    if (!sel) return;
+    const custom = loadCustomLangs();
+    let savedSel = forceSelectedValue || sel.value || "";
+    if (!savedSel) {
+      try { savedSel = localStorage.getItem(LAST_LANG_KEY) || ""; } catch (_e) {}
+    }
+    if (!savedSel) savedSel = "Chinese Simplified (简体中文)";
+
+    sel.innerHTML = "";
+    if (custom.length) {
+      const ogC = document.createElement("optgroup");
+      ogC.label = "Custom Languages";
+      custom.forEach((lang) => {
+        const o = document.createElement("option");
+        o.value = lang; o.textContent = lang; ogC.appendChild(o);
+      });
+      sel.appendChild(ogC);
+    }
+    const ogB = document.createElement("optgroup");
+    ogB.label = "Built-in Languages (20)";
+    BUILTIN_AI_LANGS.forEach((it) => {
+      const o = document.createElement("option");
+      o.value = it.value; o.textContent = it.label; ogB.appendChild(o);
+    });
+    sel.appendChild(ogB);
+
+    const allVals = [...custom, ...BUILTIN_AI_LANGS.map((x) => x.value)];
+    sel.value = allVals.includes(savedSel) ? savedSel : "Chinese Simplified (简体中文)";
+    try { localStorage.setItem(LAST_LANG_KEY, sel.value); } catch (_e) {}
+
+    if (chips) {
+      chips.innerHTML = "";
+      custom.forEach((lang) => {
+        const pill = document.createElement("span");
+        pill.className = "file-pill";
+        pill.style.padding = "2px 8px";
+        pill.style.fontSize = "11px";
+        pill.textContent = lang;
+        const del = document.createElement("button");
+        del.type = "button"; del.textContent = "×"; del.title = `Remove ${lang}`;
+        del.style.marginLeft = "5px";
+        del.addEventListener("click", () => {
+          const next = loadCustomLangs().filter((x) => x !== lang);
+          saveCustomLangs(next);
+          renderAiLangSelect(sel.value === lang ? "Chinese Simplified (简体中文)" : sel.value);
+        });
+        pill.appendChild(del);
+        chips.appendChild(pill);
+      });
+    }
+  }
+  function addCustomLang() {
+    const inp = $("customLangInp");
+    const raw = String(inp.value || "").trim().replace(/\s+/g, " ");
+    if (!raw) return;
+    const custom = loadCustomLangs();
+    const existsBuiltin = BUILTIN_AI_LANGS.some((x) => x.value.toLowerCase() === raw.toLowerCase() || x.label.toLowerCase() === raw.toLowerCase());
+    const existsCustom = custom.some((x) => x.toLowerCase() === raw.toLowerCase());
+    if (!existsBuiltin && !existsCustom) {
+      custom.unshift(raw);
+      saveCustomLangs(custom);
+    }
+    inp.value = "";
+    renderAiLangSelect(raw);
+    setStatus("aiStatus", `Language "${raw}" ready & saved locally.`, "ok");
+  }
+  $("addCustomLangBtn").addEventListener("click", addCustomLang);
+  $("customLangInp").addEventListener("keydown", (e) => {
+    if (e.key === "Enter") { e.preventDefault(); addCustomLang(); }
+  });
+  $("aiLangSel").addEventListener("change", () => {
+    try { localStorage.setItem(LAST_LANG_KEY, $("aiLangSel").value); } catch (_e) {}
+  });
+
   // AI Studio (Opt-in BYOK — also included in 50 Free Uses!)
   async function execAi(task) {
     const pf = getPrimaryFile();
@@ -565,5 +677,6 @@
 
   // Init
   syncThemeBtn();
+  renderAiLangSelect();
   quota.init().then(() => syncProUI());
 })();

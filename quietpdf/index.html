@@ -13,7 +13,7 @@
       } catch (e) {}
     })();
   </script>
-  <link rel="stylesheet" href="styles.css?v=1.2.0">
+  <link rel="stylesheet" href="styles.css?v=1.2.1">
 </head>
 <body>
   <header class="topbar">
@@ -34,7 +34,7 @@
         </svg>
         <div class="brand-name">
           <span>QuietPDF Studio</span>
-          <span class="ver-pill">v1.2.0</span>
+          <span class="ver-pill">v1.2.1</span>
         </div>
         <span class="offline-pill hide-sm"><span class="dot"></span>Offline Ready · 0 Uploads</span>
       </div>
@@ -485,13 +485,13 @@
           <input id="aiQuestionInp" type="text" placeholder="e.g. What is the total due and payment deadline?">
         </div>
         <div>
-          <label for="aiLangSel">Parallel Translate Target Language</label>
-          <select id="aiLangSel">
-            <option value="Chinese Simplified">Chinese Simplified (简体中文)</option>
-            <option value="Bahasa Melayu">Bahasa Melayu</option>
-            <option value="English">English</option>
-            <option value="Japanese">Japanese</option>
-          </select>
+          <label for="aiLangSel">Parallel Translate Target Language (20 Built-in + Custom)</label>
+          <select id="aiLangSel"></select>
+          <div id="customLangRow" class="row" style="margin-top:8px;flex-wrap:nowrap;">
+            <input id="customLangInp" type="text" placeholder="Add language (e.g. Cantonese, Dutch, Swahili)..." style="padding:6px 10px;font-size:12px;">
+            <button id="addCustomLangBtn" class="btn btn-slate btn-sm" type="button" style="flex-shrink:0;">+ Add</button>
+          </div>
+          <div id="customLangChips" class="row" style="margin-top:6px;gap:5px;flex-wrap:wrap;"></div>
         </div>
       </div>
       <div class="row">
@@ -592,10 +592,10 @@
 
   <script src="./vendor/pdf-lib.min.js"></script>
   <script src="./vendor/pdf.min.js"></script>
-  <script src="./quota_manager.js?v=1.2.0"></script>
-  <script src="./pdf_core.js?v=1.2.0"></script>
-  <script src="./editor_sejda.js?v=1.2.0"></script>
-  <script src="./ai_bridge.js?v=1.2.0"></script>
-  <script src="./app.js?v=1.2.0"></script>
+  <script src="./quota_manager.js?v=1.2.1"></script>
+  <script src="./pdf_core.js?v=1.2.1"></script>
+  <script src="./editor_sejda.js?v=1.2.1"></script>
+  <script src="./ai_bridge.js?v=1.2.1"></script>
+  <script src="./app.js?v=1.2.1"></script>
 </body>
 </html>
