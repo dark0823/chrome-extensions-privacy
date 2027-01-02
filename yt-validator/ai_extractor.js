@@ -170,7 +170,27 @@
     const start = body.indexOf("{");
     const end = body.lastIndexOf("}");
     if (start < 0 || end <= start) throw new Error("AI did not return valid JSON rules.");
-    return JSON.parse(body.slice(start, end + 1));
+    const slice = body.slice(start, end + 1);
+    try {
+      return JSON.parse(slice);
+    } catch (_firstErr) {
+      // Fallback repair pass for common LLM JSON quirks:
+      // 1) Invalid backslash escapes (e.g. \' or \d)
+      // 2) Trailing commas before } or ]
+      // 3) Raw control newlines/tabs inside quoted strings
+      let repaired = slice
+        .replace(/\\([^"\\/bfnrtu])/g, (_m, ch) => (ch === "'" ? "'" : "\\\\" + ch))
+        .replace(/,\s*([}\]])/g, "$1");
+      repaired = repaired.replace(/"((?:\\.|[^"\\])*)"/g, (full, inner) => {
+        const cleaned = inner
+          .replace(/\r\n/g, "\\n")
+          .replace(/\n/g, "\\n")
+          .replace(/\r/g, "\\n")
+          .replace(/\t/g, "\\t");
+        return `"${cleaned}"`;
+      });
+      return JSON.parse(repaired);
+    }
   }
 
   const SYSTEM_PROMPT = [
@@ -180,8 +200,9 @@
     "- NEVER invent or claim win rates, profits, or backtest results.",
     "- List every subjective/vague/unquantifiable rule (e.g. 'strong momentum', 'looks clean', 'higher timeframe bias') inside ambiguities[].",
     "- Only use these exact condition type strings: ema_cross_above, ema_cross_below, price_above_ema, price_below_ema, rsi_below, rsi_above, rsi_cross_above, rsi_cross_below, macd_cross_above, macd_cross_below, bb_touch_lower, bb_touch_upper, donchian_break_high, donchian_break_low, liquidity_sweep_low, liquidity_sweep_high, bullish_fvg, bearish_fvg, candle_bullish, candle_bearish.",
-    "Output ONLY raw JSON (no markdown preamble) with keys:",
-    '{"name":"...","summary":"...","ambiguities":["..."],"slMode":"atr|pct|swing","slMult":1.5,"tpMode":"rr","tpMult":2.0,"beAtR":1.0,"maxHoldBars":60,"longConditions":[{"type":"ema_cross_above","fast":20,"slow":50}],"shortConditions":[{"type":"ema_cross_below","fast":20,"slow":50}],"pineScriptV6":"//@version=6\\n..."}'
+    "- Do NOT include Pine Script code in the JSON (the app generates zero-lookahead Pine Script v6 deterministically from your rules).",
+    "Output ONLY raw valid JSON (no markdown preamble) with keys:",
+    '{"name":"...","summary":"...","ambiguities":["..."],"slMode":"atr|pct|swing","slMult":1.5,"tpMode":"rr","tpMult":2.0,"beAtR":1.0,"maxHoldBars":60,"longConditions":[{"type":"ema_cross_above","fast":20,"slow":50}],"shortConditions":[{"type":"ema_cross_below","fast":20,"slow":50}]}'
   ].join("\n");
 
   async function extractStrategy(config, input) {
@@ -224,7 +245,7 @@
       body = {
         systemInstruction: { parts: [{ text: SYSTEM_PROMPT }] },
         contents: [{ role: "user", parts }],
-        generationConfig: { temperature: 0.2, maxOutputTokens: 1600 }
+        generationConfig: { temperature: 0.2, maxOutputTokens: 2048, responseMimeType: "application/json" }
       };
     } else if (provId === "claude") {
       url = "https://api.anthropic.com/v1/messages";
@@ -285,6 +306,7 @@
     AI_PROVIDERS,
     generatePineScriptFromConfig,
     sanitizeStrategy,
+    extractJsonBlock,
     extractStrategy
   };
 });
