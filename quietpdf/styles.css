@@ -261,12 +261,77 @@ textarea { resize: vertical; min-height: 82px; line-height: 1.45; }
 .canvas-wrap canvas { display: block; max-width: 100%; height: auto; border-radius: 4px; }
 .overlay-layer { position: absolute; inset: 0; pointer-events: none; }
 .ov-item {
-  position: absolute; pointer-events: auto;
-  border: 1.5px dashed var(--accent); background: rgba(0, 113, 227, 0.08);
-  border-radius: 4px; padding: 1px 4px; font-weight: 700; line-height: 1.15;
-  white-space: nowrap;
+  position: absolute; pointer-events: auto; cursor: move;
+  border: 1.5px solid transparent; background: transparent;
+  border-radius: 5px; padding: 1px 4px; font-weight: 600; line-height: 1.2;
+  white-space: nowrap; user-select: none; box-sizing: border-box;
 }
-.ov-item img { display: block; width: 100%; height: 100%; object-fit: contain; }
+.ov-item:hover { border-color: rgba(0, 113, 227, 0.5); background: rgba(0, 113, 227, 0.04); }
+.ov-item.selected {
+  border: 1.5px solid var(--accent); background: rgba(0, 113, 227, 0.07);
+  box-shadow: 0 0 0 3px rgba(0, 113, 227, 0.14); z-index: 25;
+}
+.ov-item.ov-whiteout {
+  background: #ffffff; border: 1px dashed rgba(0, 0, 0, 0.28); padding: 0; border-radius: 2px;
+}
+.ov-item.ov-whiteout.selected { border: 1.5px solid var(--accent); background: #ffffff; }
+.ov-item.ov-circle {
+  background: transparent; border: none; padding: 0;
+}
+.ov-item.ov-circle .circle-ring {
+  width: 100%; height: 100%; border-radius: 999px; border: 2.5px solid currentColor; box-sizing: border-box;
+}
+.ov-item img { display: block; width: 100%; height: 100%; object-fit: contain; pointer-events: none; }
+.ov-bar {
+  position: absolute; bottom: calc(100% + 7px); left: 0;
+  display: inline-flex; align-items: center; gap: 3px;
+  background: rgba(29, 29, 31, 0.94); color: #fff;
+  border-radius: 999px; padding: 3px 6px;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.26);
+  pointer-events: auto; white-space: nowrap; z-index: 40; cursor: default;
+}
+.ov-bar button {
+  background: transparent; color: #fff; border: none; border-radius: 999px;
+  font-size: 11px; font-weight: 700; min-width: 22px; height: 22px; padding: 0 5px;
+  cursor: pointer; display: inline-flex; align-items: center; justify-content: center;
+}
+.ov-bar button:hover { background: rgba(255, 255, 255, 0.18); }
+.ov-bar button.ov-del:hover { background: #ff453a; }
+.ov-bar .ov-dot {
+  width: 13px; height: 13px; min-width: 13px; padding: 0; border-radius: 999px;
+  border: 1.5px solid rgba(255, 255, 255, 0.7);
+}
+.ov-bar .ov-sep { width: 1px; height: 13px; background: rgba(255, 255, 255, 0.22); margin: 0 2px; }
+.ov-resize {
+  position: absolute; right: -6px; bottom: -6px; width: 13px; height: 13px;
+  background: var(--accent); border: 2px solid #ffffff; border-radius: 999px;
+  cursor: nwse-resize; pointer-events: auto; box-shadow: 0 1px 4px rgba(0, 0, 0, 0.3);
+}
+.ov-inline-input {
+  position: absolute; pointer-events: auto; z-index: 50;
+  min-width: 140px; padding: 2px 6px; margin: 0;
+  background: rgba(255, 255, 255, 0.96); color: #1d1d1f;
+  border: 1.5px solid var(--accent); border-radius: 5px;
+  box-shadow: 0 4px 16px rgba(0, 113, 227, 0.2);
+  outline: none; font-family: -apple-system, "Segoe UI", "Microsoft YaHei", sans-serif;
+  font-weight: 600; line-height: 1.25;
+}
+.ink-dot {
+  width: 20px; height: 20px; border-radius: 999px; border: 2px solid transparent;
+  cursor: pointer; padding: 0; box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.16);
+}
+.ink-dot.active { border-color: #ffffff; box-shadow: 0 0 0 2px var(--accent); }
+.sig-style-grid { display: flex; flex-direction: column; gap: 6px; }
+.sig-style-btn {
+  width: 100%; background: #ffffff; color: #1d1d1f;
+  border: 1.5px solid var(--border-hi); border-radius: 10px;
+  padding: 6px 12px; display: flex; justify-content: space-between; align-items: center;
+  cursor: pointer; text-align: left;
+}
+.sig-style-btn small { font-size: 10px; font-weight: 600; color: #86868b; }
+.sig-style-btn.active { border-color: var(--accent); box-shadow: var(--ring); }
+#signCanvas { cursor: text; }
+#signCanvas.mode-sig, #signCanvas.mode-check, #signCanvas.mode-cross, #signCanvas.mode-circle, #signCanvas.mode-whiteout, #signCanvas.mode-date { cursor: crosshair; }
 .redact-rect {
   position: absolute; background: #000000; border: 1.5px solid #ff453a;
   pointer-events: none;

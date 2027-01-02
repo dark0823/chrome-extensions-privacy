@@ -13,7 +13,7 @@
       } catch (e) {}
     })();
   </script>
-  <link rel="stylesheet" href="styles.css?v=1.0.1">
+  <link rel="stylesheet" href="styles.css?v=1.1.0">
 </head>
 <body>
   <header class="topbar">
@@ -34,7 +34,7 @@
         </svg>
         <div class="brand-name">
           <span>QuietPDF Studio</span>
-          <span class="ver-pill">v1.0.1</span>
+          <span class="ver-pill">v1.1.0</span>
         </div>
         <span class="offline-pill hide-sm"><span class="dot"></span>Offline Ready · 0 Bytes Uploaded</span>
       </div>
@@ -105,38 +105,45 @@
       <div id="orgStatus" class="status-msg"></div>
     </section>
 
-    <!-- 2. FILL & SIGN -->
+    <!-- 2. FILL & SIGN (v1.1.0 Adobe-Grade Interactive) -->
     <section id="panel-sign" class="card panel">
       <div class="toolbar">
         <div class="tool-seg" id="signToolSeg">
-          <button class="active" data-tool="text" type="button">Text</button>
-          <button data-tool="sig" type="button">Signature</button>
-          <button data-tool="date" type="button">Date Stamp</button>
-          <button data-tool="check" type="button">Checkmark ✓</button>
+          <button class="active" data-tool="text" type="button" title="Click anywhere on the PDF to type directly">Text</button>
+          <button data-tool="sig" type="button" title="Stamp active signature">Signature</button>
+          <button data-tool="date" type="button" title="Stamp today's date">Date</button>
+          <button data-tool="check" type="button" title="Vector checkmark">✓</button>
+          <button data-tool="cross" type="button" title="Vector cross">✕</button>
+          <button data-tool="circle" type="button" title="Vector circle">○</button>
+          <button data-tool="whiteout" type="button" title="Cover printed typos with white block">Whiteout</button>
         </div>
         <div class="row">
+          <select id="signZoomSel" style="width:76px;padding:4px 8px;font-size:11px;" title="Zoom">
+            <option value="0.85">85%</option>
+            <option value="1.15" selected>115%</option>
+            <option value="1.45">145%</option>
+          </select>
           <button id="signPrevBtn" class="btn btn-slate btn-xs" type="button">← Prev</button>
           <span id="signPageLabel" class="hint" style="font-weight:600;">Page 1 / 1</span>
           <button id="signNextBtn" class="btn btn-slate btn-xs" type="button">Next →</button>
           <button id="exportSignBtn" class="btn btn-green btn-sm" type="button">Export Flattened PDF</button>
         </div>
       </div>
-      <div id="signEmpty" class="empty-state">Load a PDF first to click anywhere and fill text, date stamps, checkmarks, or draw signatures.</div>
+      <div id="signEmpty" class="empty-state">Load a PDF first to click anywhere and type inline, place ✓ / ✕ / ○ / Whiteout, or draw / type a signature.</div>
       <div id="signStage" class="stage-layout hidden">
         <div class="canvas-stage">
-          <div class="canvas-wrap">
+          <div class="canvas-wrap" id="signCanvasWrap">
             <canvas id="signCanvas"></canvas>
             <div id="signOverlayLayer" class="overlay-layer"></div>
           </div>
         </div>
         <div style="display:flex;flex-direction:column;gap:12px;">
           <div class="subcard">
-            <label for="signTextInp">Text / Date Value (Click page to place)</label>
-            <input id="signTextInp" type="text" value="Approved — 2027">
-            <div class="grid2" style="margin-top:8px;">
+            <div class="hint" style="margin-bottom:8px;"><b style="color:var(--strong);">Tip:</b> Click anywhere on the page to type inline. Drag any item to move, drag its corner to resize, double-click text to edit.</div>
+            <div class="grid2">
               <div>
-                <label for="signFontSize">Font Size</label>
-                <input id="signFontSize" type="number" min="8" max="42" value="14">
+                <label for="signFontSize">Default Size</label>
+                <input id="signFontSize" type="number" min="8" max="56" value="14">
               </div>
               <div>
                 <label for="signColorInp">Ink Color</label>
@@ -145,15 +152,63 @@
             </div>
           </div>
           <div class="subcard">
-            <label>Draw Signature / Stamp Pad</label>
-            <canvas id="sigPadCanvas" class="sig-pad" width="520" height="220"></canvas>
-            <div class="row" style="margin-top:8px;">
-              <button id="saveSigVaultBtn" class="btn btn-primary btn-xs" type="button">Save to Vault</button>
-              <button id="clearSigPadBtn" class="btn btn-slate btn-xs" type="button">Clear Pad</button>
-              <input id="uploadSigInp" type="file" accept="image/png,image/jpeg" class="hidden">
-              <button id="uploadSigBtn" class="btn btn-slate btn-xs" type="button">Upload PNG</button>
+            <div class="row" style="justify-content:space-between;margin-bottom:8px;">
+              <label style="margin:0;">Create Signature</label>
+              <div class="tool-seg" id="sigModeSeg" style="padding:2px;">
+                <button class="active" data-mode="draw" type="button" style="padding:3px 9px;font-size:10.5px;">Draw</button>
+                <button data-mode="type" type="button" style="padding:3px 9px;font-size:10.5px;">Type</button>
+                <button data-mode="upload" type="button" style="padding:3px 9px;font-size:10.5px;">Upload</button>
+              </div>
             </div>
-            <label style="margin-top:10px;">Local Signature Vault</label>
+
+            <div id="sigModeDraw">
+              <canvas id="sigPadCanvas" class="sig-pad" width="520" height="220"></canvas>
+              <div class="row" style="justify-content:space-between;margin-top:8px;">
+                <div class="row" style="gap:5px;">
+                  <button class="ink-dot active" data-ink="#0a0a0c" style="background:#0a0a0c;" type="button" title="Black"></button>
+                  <button class="ink-dot" data-ink="#0051a8" style="background:#0051a8;" type="button" title="Navy"></button>
+                  <button class="ink-dot" data-ink="#d70015" style="background:#d70015;" type="button" title="Red"></button>
+                </div>
+                <div class="row">
+                  <button id="clearSigPadBtn" class="btn btn-slate btn-xs" type="button">Clear</button>
+                  <button id="saveSigVaultBtn" class="btn btn-primary btn-xs" type="button">Use &amp; Save</button>
+                </div>
+              </div>
+            </div>
+
+            <div id="sigModeType" class="hidden">
+              <input id="sigTypeNameInp" type="text" placeholder="Type your full name" value="Alex Tan" style="margin-bottom:8px;">
+              <div class="sig-style-grid">
+                <button class="sig-style-btn active" data-style="script" type="button">
+                  <span style="font-family:'Segoe Script','Lucida Handwriting','Brush Script MT',cursive;font-style:italic;font-size:18px;">Alex Tan</span>
+                  <small>Classic Script</small>
+                </button>
+                <button class="sig-style-btn" data-style="modern" type="button">
+                  <span style="font-family:'Segoe Print','Bradley Hand',cursive;font-style:italic;font-weight:700;font-size:17px;">Alex Tan</span>
+                  <small>Modern Slant</small>
+                </button>
+                <button class="sig-style-btn" data-style="formal" type="button">
+                  <span style="font-family:'Georgia','Times New Roman',serif;font-style:italic;font-weight:600;font-size:18px;">Alex Tan</span>
+                  <small>Formal Serif</small>
+                </button>
+              </div>
+              <div class="row" style="justify-content:space-between;margin-top:8px;">
+                <div class="row" style="gap:5px;">
+                  <button class="ink-dot type-ink active" data-ink="#0a0a0c" style="background:#0a0a0c;" type="button" title="Black"></button>
+                  <button class="ink-dot type-ink" data-ink="#0051a8" style="background:#0051a8;" type="button" title="Navy"></button>
+                  <button class="ink-dot type-ink" data-ink="#d70015" style="background:#d70015;" type="button" title="Red"></button>
+                </div>
+                <button id="saveTypedSigBtn" class="btn btn-primary btn-xs" type="button">Use &amp; Save</button>
+              </div>
+            </div>
+
+            <div id="sigModeUpload" class="hidden" style="text-align:center;padding:12px 6px;">
+              <input id="uploadSigInp" type="file" accept="image/png,image/jpeg" class="hidden">
+              <button id="uploadSigBtn" class="btn btn-slate btn-sm" type="button">Upload Signature PNG / JPG</button>
+              <div class="hint" style="margin-top:6px;">Transparent PNG recommended · stays strictly in your browser.</div>
+            </div>
+
+            <label style="margin-top:10px;">Local Signature Vault <span class="hint" style="font-weight:400;">(1 Free · Unlimited Pro)</span></label>
             <div id="sigVaultStrip" class="vault-strip"></div>
           </div>
           <div class="subcard">
@@ -164,7 +219,7 @@
                 <button id="signClearBtn" class="btn btn-danger btn-xs" type="button">Clear</button>
               </div>
             </div>
-            <div class="hint">Flattened directly into the PDF on export — prints identically everywhere with zero form glitches.</div>
+            <div class="hint">Flattened directly into the PDF — crisp vector ✓/✕/○ &amp; full Chinese/Unicode support with zero form glitches.</div>
           </div>
         </div>
       </div>
@@ -411,8 +466,8 @@
 
   <script src="./vendor/pdf-lib.min.js"></script>
   <script src="./vendor/pdf.min.js"></script>
-  <script src="./pdf_core.js?v=1.0.1"></script>
-  <script src="./ai_bridge.js?v=1.0.1"></script>
-  <script src="./app.js?v=1.0.1"></script>
+  <script src="./pdf_core.js?v=1.1.0"></script>
+  <script src="./ai_bridge.js?v=1.1.0"></script>
+  <script src="./app.js?v=1.1.0"></script>
 </body>
 </html>

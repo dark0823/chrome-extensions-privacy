@@ -17,8 +17,11 @@
     activeTab: "organize",
     signPage: 1,
     signTool: "text",
-    signOverlays: {},      // pageNum -> [{ type, xPct, yPct, wPct, hPct, text, fontSize, colorHex, dataUrl }]
+    signOverlays: {},      // pageNum -> [{ id, type, xPct, yPct, wPct, hPct, text, fontSize, colorHex, dataUrl }]
+    selectedOvId: null,
     activeVaultSig: null,
+    sigTypeStyle: "script",
+    sigTypeInk: "#0a0a0c",
     redactPage: 1,
     redactBoxes: {},       // pageNum -> [{ xPct, yPct, wPct, hPct }]
     readerPage: 1,
@@ -339,8 +342,66 @@
     $("signStage").classList.remove("hidden");
     state.signPage = Math.max(1, Math.min(pf.numPages, state.signPage));
     $("signPageLabel").textContent = `Page ${state.signPage} / ${pf.numPages}`;
-    await core.renderPageToCanvas(pf.pdfDoc, state.signPage, $("signCanvas"), 1.15);
+    const zoom = Number($("signZoomSel").value) || 1.15;
+    $("signCanvas").className = `mode-${state.signTool}`;
+    await core.renderPageToCanvas(pf.pdfDoc, state.signPage, $("signCanvas"), zoom);
     renderSignOverlays();
+  }
+
+  function makeOvId() {
+    return `ov_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
+  }
+
+  function getSignPageList() {
+    if (!state.signOverlays[state.signPage]) state.signOverlays[state.signPage] = [];
+    return state.signOverlays[state.signPage];
+  }
+
+  function openInlineTextEditor(xPct, yPct, existingOv = null) {
+    const layer = $("signOverlayLayer");
+    const oldInp = layer.querySelector(".ov-inline-input");
+    if (oldInp) oldInp.remove();
+
+    const inp = document.createElement("input");
+    inp.type = "text";
+    inp.className = "ov-inline-input";
+    const size = existingOv ? (Number(existingOv.fontSize) || 14) : (Number($("signFontSize").value) || 14);
+    const color = existingOv ? (existingOv.colorHex || "#1d1d1f") : ($("signColorInp").value || "#1d1d1f");
+    inp.style.left = `${(xPct * 100).toFixed(2)}%`;
+    inp.style.top = `${(yPct * 100).toFixed(2)}%`;
+    inp.style.fontSize = `${Math.max(11, Math.round(size * 1.05))}px`;
+    inp.style.color = color;
+    inp.placeholder = "Type text… (Enter)";
+    inp.value = existingOv ? String(existingOv.text || "") : "";
+    layer.appendChild(inp);
+    inp.focus();
+    inp.select();
+
+    let committed = false;
+    const commit = (cancel = false) => {
+      if (committed) return;
+      committed = true;
+      const val = inp.value.trim();
+      inp.remove();
+      if (cancel) { renderSignOverlays(); return; }
+      const list = getSignPageList();
+      if (existingOv) {
+        if (val) existingOv.text = val;
+        else state.signOverlays[state.signPage] = list.filter((x) => x.id !== existingOv.id);
+        state.selectedOvId = val ? existingOv.id : null;
+      } else if (val) {
+        const ov = { id: makeOvId(), type: "text", xPct, yPct, text: val, fontSize: size, colorHex: color, bold: true };
+        list.push(ov);
+        state.selectedOvId = ov.id;
+        setStatus("signStatus", `Placed text on Page ${state.signPage}. Drag to adjust or double-click to edit.`, "ok");
+      }
+      renderSignOverlays();
+    };
+    inp.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") { e.preventDefault(); commit(false); }
+      if (e.key === "Escape") { e.preventDefault(); commit(true); }
+    });
+    inp.addEventListener("blur", () => commit(false));
   }
 
   function renderSignOverlays() {
@@ -348,22 +409,156 @@
     layer.innerHTML = "";
     const list = state.signOverlays[state.signPage] || [];
     $("signOvCount").textContent = String(list.length);
+
     for (const ov of list) {
+      if (!ov.id) ov.id = makeOvId();
+      const isSelected = ov.id === state.selectedOvId;
       const el = document.createElement("div");
-      el.className = "ov-item";
+      el.className = `ov-item${isSelected ? " selected" : ""}${ov.type === "whiteout" ? " ov-whiteout" : ""}${ov.type === "circle" ? " ov-circle" : ""}`;
       el.style.left = `${(ov.xPct * 100).toFixed(2)}%`;
       el.style.top = `${(ov.yPct * 100).toFixed(2)}%`;
+      el.dataset.ovid = ov.id;
+
       if (ov.type === "sig" && ov.dataUrl) {
         el.style.width = `${((ov.wPct || 0.24) * 100).toFixed(2)}%`;
         el.style.height = `${((ov.hPct || 0.08) * 100).toFixed(2)}%`;
         const img = document.createElement("img");
         img.src = ov.dataUrl;
         el.appendChild(img);
+      } else if (ov.type === "whiteout") {
+        el.style.width = `${((ov.wPct || 0.18) * 100).toFixed(2)}%`;
+        el.style.height = `${((ov.hPct || 0.035) * 100).toFixed(2)}%`;
+        el.style.zIndex = isSelected ? "22" : "5";
+      } else if (ov.type === "circle") {
+        el.style.width = `${((ov.wPct || 0.045) * 100).toFixed(2)}%`;
+        el.style.height = `${((ov.hPct || 0.032) * 100).toFixed(2)}%`;
+        el.style.color = ov.colorHex || "#0071e3";
+        const ring = document.createElement("div");
+        ring.className = "circle-ring";
+        el.appendChild(ring);
+      } else if (ov.type === "check") {
+        el.style.fontSize = `${Math.max(12, Math.round((ov.fontSize || 18) * 1.15))}px`;
+        el.style.color = ov.colorHex || "#1e9e49";
+        el.textContent = "✓";
+      } else if (ov.type === "cross") {
+        el.style.fontSize = `${Math.max(12, Math.round((ov.fontSize || 18) * 1.05))}px`;
+        el.style.color = ov.colorHex || "#d70015";
+        el.textContent = "✕";
       } else {
-        el.style.fontSize = `${Math.max(10, Math.round((ov.fontSize || 14) * 1.1))}px`;
-        el.style.color = ov.colorHex || (ov.type === "check" ? "#1e9e49" : "#1d1d1f");
-        el.textContent = ov.type === "check" ? "✓" : String(ov.text || "");
+        el.style.fontSize = `${Math.max(9, Math.round((ov.fontSize || 14) * 1.05))}px`;
+        el.style.color = ov.colorHex || "#1d1d1f";
+        el.textContent = String(ov.text || "");
       }
+
+      // Double-click existing text/date to edit inline
+      if (ov.type === "text" || ov.type === "date") {
+        el.addEventListener("dblclick", (e) => {
+          e.stopPropagation();
+          openInlineTextEditor(ov.xPct, ov.yPct, ov);
+        });
+      }
+
+      // Drag to move
+      el.addEventListener("pointerdown", (e) => {
+        if (e.target.closest(".ov-bar") || e.target.closest(".ov-resize")) return;
+        e.stopPropagation();
+        if (state.selectedOvId !== ov.id) {
+          state.selectedOvId = ov.id;
+          renderSignOverlays();
+        }
+        const liveEl = layer.querySelector(`[data-ovid="${ov.id}"]`) || el;
+        const r = $("signCanvas").getBoundingClientRect();
+        const startX = e.clientX;
+        const startY = e.clientY;
+        const origXPct = ov.xPct;
+        const origYPct = ov.yPct;
+        let moved = false;
+
+        const onMove = (ev) => {
+          const dx = ev.clientX - startX;
+          const dy = ev.clientY - startY;
+          if (Math.abs(dx) > 2 || Math.abs(dy) > 2) moved = true;
+          ov.xPct = Math.max(0, Math.min(0.95, origXPct + dx / r.width));
+          ov.yPct = Math.max(0, Math.min(0.96, origYPct + dy / r.height));
+          liveEl.style.left = `${(ov.xPct * 100).toFixed(2)}%`;
+          liveEl.style.top = `${(ov.yPct * 100).toFixed(2)}%`;
+        };
+        const onUp = () => {
+          window.removeEventListener("pointermove", onMove);
+          window.removeEventListener("pointerup", onUp);
+          if (moved) setStatus("signStatus", `Moved ${ov.type} on Page ${state.signPage}.`, "");
+        };
+        window.addEventListener("pointermove", onMove);
+        window.addEventListener("pointerup", onUp);
+      });
+
+      // Selected item: Floating mini-toolbar + Resize handle
+      if (isSelected) {
+        const bar = document.createElement("div");
+        bar.className = "ov-bar";
+        bar.addEventListener("pointerdown", (e) => e.stopPropagation());
+        const addBtn = (label, title, cls, fn) => {
+          const b = document.createElement("button");
+          b.type = "button"; b.textContent = label; b.title = title;
+          if (cls) b.className = cls;
+          b.addEventListener("click", (e) => { e.stopPropagation(); fn(); });
+          bar.appendChild(b);
+        };
+        if (ov.type !== "sig" && ov.type !== "whiteout" && ov.type !== "circle") {
+          addBtn("A−", "Smaller", "", () => { ov.fontSize = Math.max(8, (ov.fontSize || 14) - 2); renderSignOverlays(); });
+          addBtn("A+", "Larger", "", () => { ov.fontSize = Math.min(56, (ov.fontSize || 14) + 2); renderSignOverlays(); });
+          const sep = document.createElement("span"); sep.className = "ov-sep"; bar.appendChild(sep);
+        }
+        if (ov.type !== "sig" && ov.type !== "whiteout") {
+          ["#1d1d1f", "#0051a8", "#d70015", "#1e9e49"].forEach((hex) => {
+            const dot = document.createElement("button");
+            dot.type = "button"; dot.className = "ov-dot"; dot.style.background = hex; dot.title = hex;
+            dot.addEventListener("click", (e) => { e.stopPropagation(); ov.colorHex = hex; renderSignOverlays(); });
+            bar.appendChild(dot);
+          });
+          const sep2 = document.createElement("span"); sep2.className = "ov-sep"; bar.appendChild(sep2);
+        }
+        addBtn("⧉", "Duplicate", "", () => {
+          const clone = { ...ov, id: makeOvId(), xPct: Math.min(0.92, ov.xPct + 0.025), yPct: Math.min(0.94, ov.yPct + 0.025) };
+          getSignPageList().push(clone);
+          state.selectedOvId = clone.id;
+          renderSignOverlays();
+        });
+        addBtn("×", "Delete", "ov-del", () => {
+          state.signOverlays[state.signPage] = getSignPageList().filter((x) => x.id !== ov.id);
+          state.selectedOvId = null;
+          renderSignOverlays();
+        });
+        el.appendChild(bar);
+
+        if (ov.type === "sig" || ov.type === "whiteout" || ov.type === "circle") {
+          const rh = document.createElement("div");
+          rh.className = "ov-resize";
+          rh.title = "Drag to resize";
+          rh.addEventListener("pointerdown", (e) => {
+            e.stopPropagation();
+            const r = $("signCanvas").getBoundingClientRect();
+            const sx = e.clientX;
+            const sy = e.clientY;
+            const ow = ov.wPct || (ov.type === "sig" ? 0.24 : ov.type === "whiteout" ? 0.18 : 0.045);
+            const oh = ov.hPct || (ov.type === "sig" ? 0.08 : ov.type === "whiteout" ? 0.035 : 0.032);
+            const onMove = (ev) => {
+              ov.wPct = Math.max(0.025, Math.min(0.85, ow + (ev.clientX - sx) / r.width));
+              ov.hPct = Math.max(0.018, Math.min(0.5, oh + (ev.clientY - sy) / r.height));
+              el.style.width = `${(ov.wPct * 100).toFixed(2)}%`;
+              el.style.height = `${(ov.hPct * 100).toFixed(2)}%`;
+            };
+            const onUp = () => {
+              window.removeEventListener("pointermove", onMove);
+              window.removeEventListener("pointerup", onUp);
+            };
+            window.addEventListener("pointermove", onMove);
+            window.addEventListener("pointerup", onUp);
+          });
+          el.appendChild(rh);
+        }
+      }
+
       layer.appendChild(el);
     }
   }
@@ -501,86 +696,167 @@
     setStatus("orgStatus", `Exported ${chosen.length} page(s) (${core.formatBytes(bytes.byteLength)}) locally.`, "ok");
   });
 
-  // Fill & Sign events
+  // Fill & Sign v1.1.0 events
   document.querySelectorAll("#signToolSeg button").forEach((b) => {
     b.addEventListener("click", () => {
       state.signTool = b.dataset.tool;
       document.querySelectorAll("#signToolSeg button").forEach((x) => x.classList.toggle("active", x === b));
+      $("signCanvas").className = `mode-${state.signTool}`;
     });
   });
-  $("signPrevBtn").addEventListener("click", () => { state.signPage -= 1; renderSignPage(); });
-  $("signNextBtn").addEventListener("click", () => { state.signPage += 1; renderSignPage(); });
+  $("signZoomSel").addEventListener("change", () => renderSignPage());
+  $("signPrevBtn").addEventListener("click", () => { state.selectedOvId = null; state.signPage -= 1; renderSignPage(); });
+  $("signNextBtn").addEventListener("click", () => { state.selectedOvId = null; state.signPage += 1; renderSignPage(); });
+
   $("signCanvas").addEventListener("click", (e) => {
     const r = $("signCanvas").getBoundingClientRect();
     const xPct = Math.max(0, Math.min(0.95, (e.clientX - r.left) / r.width));
     const yPct = Math.max(0, Math.min(0.95, (e.clientY - r.top) / r.height));
-    if (!state.signOverlays[state.signPage]) state.signOverlays[state.signPage] = [];
+    const list = getSignPageList();
+    const defSize = Number($("signFontSize").value) || 14;
+    const defColor = $("signColorInp").value || "#1d1d1f";
 
-    if (state.signTool === "sig") {
-      const dataUrl = state.activeVaultSig || (sigHasInk ? sigPad.toDataURL("image/png") : null);
-      if (!dataUrl) { setStatus("signStatus", "Draw or upload a signature first.", "err"); return; }
-      state.signOverlays[state.signPage].push({ type: "sig", xPct, yPct, wPct: 0.24, hPct: 0.08, dataUrl });
-    } else if (state.signTool === "date") {
-      const dt = new Date().toISOString().slice(0, 10);
-      state.signOverlays[state.signPage].push({ type: "date", xPct, yPct, text: dt, fontSize: Number($("signFontSize").value) || 14, colorHex: $("signColorInp").value });
-    } else if (state.signTool === "check") {
-      state.signOverlays[state.signPage].push({ type: "check", xPct, yPct, text: "✓", fontSize: Number($("signFontSize").value) || 18, colorHex: "#1e9e49" });
-    } else {
-      const text = $("signTextInp").value.trim() || "Text";
-      state.signOverlays[state.signPage].push({ type: "text", xPct, yPct, text, fontSize: Number($("signFontSize").value) || 14, colorHex: $("signColorInp").value });
-    }
-    renderSignOverlays();
-    setStatus("signStatus", `Placed ${state.signTool} on Page ${state.signPage}.`, "ok");
-  });
-  $("saveSigVaultBtn").addEventListener("click", () => {
-    if (!sigHasInk) { setStatus("signStatus", "Draw something on the signature pad first.", "err"); return; }
-    const existing = loadVault();
-    if (!isPro() && existing.length >= FREE_MAX_VAULT) {
-      requirePro("Unlimited Signature & Stamp Vault");
+    if (state.signTool === "text") {
+      openInlineTextEditor(xPct, yPct, null);
       return;
     }
-    const url = sigPad.toDataURL("image/png");
-    const list = [url, ...existing];
-    saveVault(list);
-    state.activeVaultSig = url;
+    let ov = null;
+    if (state.signTool === "sig") {
+      const dataUrl = state.activeVaultSig || (sigHasInk ? core.trimTransparentCanvas(sigPad, 6).toDataURL("image/png") : null);
+      if (!dataUrl) { setStatus("signStatus", "Draw, type, or upload a signature first.", "err"); return; }
+      ov = { id: makeOvId(), type: "sig", xPct, yPct, wPct: 0.24, hPct: 0.08, dataUrl };
+    } else if (state.signTool === "date") {
+      ov = { id: makeOvId(), type: "date", xPct, yPct, text: new Date().toISOString().slice(0, 10), fontSize: defSize, colorHex: defColor, bold: true };
+    } else if (state.signTool === "check") {
+      ov = { id: makeOvId(), type: "check", xPct, yPct, fontSize: Math.max(16, defSize + 4), colorHex: "#1e9e49" };
+    } else if (state.signTool === "cross") {
+      ov = { id: makeOvId(), type: "cross", xPct, yPct, fontSize: Math.max(16, defSize + 4), colorHex: "#d70015" };
+    } else if (state.signTool === "circle") {
+      ov = { id: makeOvId(), type: "circle", xPct, yPct, wPct: 0.05, hPct: 0.036, colorHex: "#0071e3" };
+    } else if (state.signTool === "whiteout") {
+      ov = { id: makeOvId(), type: "whiteout", xPct, yPct, wPct: 0.2, hPct: 0.035 };
+    }
+    if (ov) {
+      list.push(ov);
+      state.selectedOvId = ov.id;
+      renderSignOverlays();
+      setStatus("signStatus", `Placed ${state.signTool} on Page ${state.signPage}. Drag to move or use toolbar to adjust.`, "ok");
+    }
+  });
+
+  // 3-Mode Signature Creator (Draw / Type / Upload)
+  document.querySelectorAll("#sigModeSeg button").forEach((b) => {
+    b.addEventListener("click", () => {
+      const m = b.dataset.mode;
+      document.querySelectorAll("#sigModeSeg button").forEach((x) => x.classList.toggle("active", x === b));
+      $("sigModeDraw").classList.toggle("hidden", m !== "draw");
+      $("sigModeType").classList.toggle("hidden", m !== "type");
+      $("sigModeUpload").classList.toggle("hidden", m !== "upload");
+    });
+  });
+  document.querySelectorAll("#sigModeDraw .ink-dot").forEach((dot) => {
+    dot.addEventListener("click", () => {
+      document.querySelectorAll("#sigModeDraw .ink-dot").forEach((d) => d.classList.toggle("active", d === dot));
+      sigCtx.strokeStyle = dot.dataset.ink || "#0a0a0c";
+    });
+  });
+  const syncTypedPreviews = () => {
+    const nm = $("sigTypeNameInp").value.trim() || "Your Name";
+    document.querySelectorAll(".sig-style-btn span").forEach((sp) => {
+      sp.textContent = nm;
+      sp.style.color = state.sigTypeInk;
+    });
+  };
+  $("sigTypeNameInp").addEventListener("input", syncTypedPreviews);
+  document.querySelectorAll(".sig-style-btn").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      state.sigTypeStyle = btn.dataset.style || "script";
+      document.querySelectorAll(".sig-style-btn").forEach((x) => x.classList.toggle("active", x === btn));
+    });
+  });
+  document.querySelectorAll("#sigModeType .type-ink").forEach((dot) => {
+    dot.addEventListener("click", () => {
+      document.querySelectorAll("#sigModeType .type-ink").forEach((d) => d.classList.toggle("active", d === dot));
+      state.sigTypeInk = dot.dataset.ink || "#0a0a0c";
+      syncTypedPreviews();
+    });
+  });
+
+  function activateAndSaveSig(dataUrl, label) {
+    state.activeVaultSig = dataUrl;
     state.signTool = "sig";
     document.querySelectorAll("#signToolSeg button").forEach((b) => b.classList.toggle("active", b.dataset.tool === "sig"));
+    $("signCanvas").className = "mode-sig";
+    const existing = loadVault();
+    if (!isPro() && existing.length >= FREE_MAX_VAULT) {
+      setStatus("signStatus", `${label} ready to stamp! (Saving a 2nd slot to Vault requires Pro $14.90.)`, "ok");
+      return;
+    }
+    saveVault([dataUrl, ...existing]);
     renderVault();
-    setStatus("signStatus", "Saved signature locally to your browser vault.", "ok");
+    setStatus("signStatus", `${label} saved to local vault & selected — click the PDF to stamp.`, "ok");
+  }
+
+  $("saveSigVaultBtn").addEventListener("click", () => {
+    if (!sigHasInk) { setStatus("signStatus", "Draw something on the signature pad first.", "err"); return; }
+    const url = core.trimTransparentCanvas(sigPad, 8).toDataURL("image/png");
+    activateAndSaveSig(url, "Drawn signature");
+  });
+  $("saveTypedSigBtn").addEventListener("click", () => {
+    const nm = $("sigTypeNameInp").value.trim();
+    if (!nm) { setStatus("signStatus", "Type your name first.", "err"); return; }
+    const url = core.renderTypedSignaturePng(nm, state.sigTypeStyle, state.sigTypeInk);
+    activateAndSaveSig(url, `Typed signature "${nm}"`);
   });
   $("clearSigPadBtn").addEventListener("click", () => { sigCtx.clearRect(0, 0, sigPad.width, sigPad.height); sigHasInk = false; });
   $("uploadSigBtn").addEventListener("click", () => $("uploadSigInp").click());
   $("uploadSigInp").addEventListener("change", () => {
     const f = $("uploadSigInp").files && $("uploadSigInp").files[0];
     if (!f) return;
-    const existing = loadVault();
-    if (!isPro() && existing.length >= FREE_MAX_VAULT) {
-      $("uploadSigInp").value = "";
-      requirePro("Unlimited Signature & Stamp Vault");
-      return;
-    }
     const reader = new FileReader();
     reader.onload = () => {
       const url = String(reader.result || "");
-      saveVault([url, ...existing]);
-      state.activeVaultSig = url;
-      renderVault();
-      setStatus("signStatus", "Uploaded signature/stamp to local vault.", "ok");
+      activateAndSaveSig(url, "Uploaded signature");
     };
     reader.readAsDataURL(f);
+    $("uploadSigInp").value = "";
   });
   $("signUndoBtn").addEventListener("click", () => {
-    const arr = state.signOverlays[state.signPage] || [];
-    arr.pop();
+    const arr = getSignPageList();
+    const removed = arr.pop();
+    if (removed && removed.id === state.selectedOvId) state.selectedOvId = null;
     renderSignOverlays();
   });
-  $("signClearBtn").addEventListener("click", () => { state.signOverlays[state.signPage] = []; renderSignOverlays(); });
+  $("signClearBtn").addEventListener("click", () => {
+    state.signOverlays[state.signPage] = [];
+    state.selectedOvId = null;
+    renderSignOverlays();
+  });
   $("exportSignBtn").addEventListener("click", async () => {
     const pf = getPrimaryFile();
     if (!pf) { setStatus("signStatus", "Load a PDF first.", "err"); return; }
-    const bytes = await core.buildSignedPdf(pf.bytes, state.signOverlays);
-    core.downloadBytes(bytes, `signed_${pf.name}`);
-    setStatus("signStatus", `Exported flattened signed PDF (${core.formatBytes(bytes.byteLength)}).`, "ok");
+    try {
+      setStatus("signStatus", "Flattening signatures, vector marks & Unicode text locally...", "");
+      const bytes = await core.buildSignedPdf(pf.bytes, state.signOverlays);
+      core.downloadBytes(bytes, `signed_${pf.name}`);
+      setStatus("signStatus", `Exported flattened signed PDF (${core.formatBytes(bytes.byteLength)}) — 0 errors.`, "ok");
+    } catch (err) {
+      setStatus("signStatus", `Export failed: ${err && err.message ? err.message : String(err)}`, "err");
+    }
+  });
+  window.addEventListener("keydown", (e) => {
+    if (state.activeTab !== "sign") return;
+    const tag = (document.activeElement && document.activeElement.tagName) || "";
+    if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
+    if ((e.key === "Delete" || e.key === "Backspace") && state.selectedOvId) {
+      e.preventDefault();
+      state.signOverlays[state.signPage] = getSignPageList().filter((x) => x.id !== state.selectedOvId);
+      state.selectedOvId = null;
+      renderSignOverlays();
+    } else if (e.key === "Escape" && state.selectedOvId) {
+      state.selectedOvId = null;
+      renderSignOverlays();
+    }
   });
 
   // Redact drag drawing
