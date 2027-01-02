@@ -11,7 +11,8 @@
     results: [],
     activeResultIdx: 0,
     customBars: null,
-    customSymbol: "CUSTOM"
+    customSymbol: "CUSTOM",
+    customMeta: null
   };
 
   // Load saved local AI key
@@ -53,21 +54,38 @@
     });
   }
 
-  function syncPineCode() {
-    const merged = getEffectiveStrategy();
-    $("pineCode").textContent = merged.pineScriptV6 && merged.id === state.strategy.id && !state._editedParams
-      ? merged.pineScriptV6
-      : aiApi.generatePineScriptFromConfig(merged);
+  function getDateRangeFromUi() {
+    const mode = $("rangeModeSel").value;
+    const now = Date.now();
+    if (mode === "last_1000") return { mode, targetBars: 1000, startMs: null, endMs: null };
+    if (mode === "1y") return { mode, startMs: now - 365 * 86400000, endMs: now };
+    if (mode === "3y") return { mode, startMs: now - 3 * 365 * 86400000, endMs: now };
+    if (mode === "2020_2026") return { mode, startMs: Date.UTC(2020, 0, 1), endMs: Math.min(now, Date.UTC(2026, 11, 31, 23, 59, 59)) };
+    const sRaw = $("startDateInp").value || "2020-01-01";
+    const eRaw = $("endDateInp").value || "2026-12-31";
+    const sMs = Date.parse(`${sRaw}T00:00:00Z`);
+    const eMs = Date.parse(`${eRaw}T23:59:59Z`);
+    return { mode, startMs: Number.isFinite(sMs) ? sMs : Date.UTC(2020, 0, 1), endMs: Number.isFinite(eMs) ? eMs : now };
   }
 
-  function getEffectiveStrategy() {
-    return {
-      ...state.strategy,
-      slMode: $("slModeSel").value,
-      slMult: Number($("slMultInp").value) || 1.5,
-      tpMult: Number($("tpMultInp").value) || 2.0,
-      beAtR: Number($("beAtRInp").value) || 0
-    };
+  function syncPineCode() {
+    const merged = getEffectiveStrategy();
+    const active = state.results[state.activeResultIdx];
+    const startIso = active ? new Date(active.fromTime).toISOString().slice(0, 19) + "Z" : `${$("startDateInp").value || "2020-01-01"}T00:00:00Z`;
+    const endIso = active ? new Date(active.toTime).toISOString().slice(0, 19) + "Z" : `${$("endDateInp").value || "2026-12-31"}T23:59:59Z`;
+    $("pineCode").textContent = aiApi.generatePineScriptFromConfig(merged, {
+      accountSize: Number($("balInp").value) || 5000,
+      riskPct: Number($("riskPctInp").value) || 1.0,
+      spreadBps: Number($("spreadBpsInp").value) || 4,
+      commBps: Number($("commBpsInp").value) || 6,
+      useDateFilter: Boolean(active),
+      startIso,
+      endIso
+    });
+  }
+
+  function escHtml(s) {
+    return String(s || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
   }
 
   function renderStrategyCard() {
@@ -79,10 +97,23 @@
     $("tpMultInp").value = st.tpMult || 2.0;
     $("beAtRInp").value = st.beAtR == null ? 0 : st.beAtR;
 
+    const rBox = $("rulesReadableBox");
+    const lRules = Array.isArray(st.longConditions) ? st.longConditions.map((c) => btApi.describeCondition(c)) : [];
+    const sRules = Array.isArray(st.shortConditions) ? st.shortConditions.map((c) => btApi.describeCondition(c)) : [];
+    if (lRules.length || sRules.length) {
+      rBox.classList.remove("hidden");
+      rBox.innerHTML =
+        `<div><span class="rules-tag-l">LONG:</span> ${lRules.length ? lRules.map(escHtml).join(" <b>AND</b> ") : "None"}</div>` +
+        `<div><span class="rules-tag-s">SHORT:</span> ${sRules.length ? sRules.map(escHtml).join(" <b>AND</b> ") : "None"}</div>` +
+        `<div class="hint" style="margin-top:4px;font-size:11px;">Execution: Signal closes on bar <code>t</code> → fill strictly at bar <code>t+1</code> Open · Exits monitored from <code>t+2</code> onward (0 same-bar exits).</div>`;
+    } else {
+      rBox.classList.add("hidden");
+    }
+
     const amb = $("ambiguitiesBox");
     if (Array.isArray(st.ambiguities) && st.ambiguities.length > 0) {
       amb.classList.remove("hidden");
-      amb.innerHTML = `<b>⚠️ Ambiguity &amp; Bias Disclosure (${st.ambiguities.length}):</b><ul>${st.ambiguities.map((a) => `<li>${a.replace(/</g, "&lt;")}</li>`).join("")}</ul>`;
+      amb.innerHTML = `<b>⚠️ Ambiguity &amp; Bias Disclosure (${st.ambiguities.length}):</b><ul>${st.ambiguities.map((a) => `<li>${escHtml(a)}</li>`).join("")}</ul>`;
     } else {
       amb.classList.add("hidden");
     }
@@ -177,9 +208,9 @@
       <div>• <b>Prop Max DD Breached (&gt;${pa.maxDdPct}%):</b> <span class="${pa.maxDdBreached ? "neg" : "pos"}">${pa.maxDdBreached ? "YES (FAILED)" : "NO (SAFE)"}</span></div>
       <div>• <b>Max Consecutive Losses:</b> ${active.maxConsecLosses}L</div>
       <hr style="border:none;border-top:1px solid #1e293b;margin:8px 0;">
-      <div>• <b>Monte Carlo (${mc.runs} reshuffles):</b> Pass <b class="${mc.passRatePct >= 55 ? "pos" : "neg"}">${mc.passRatePct}%</b> · Ruin <b>${mc.ruinRatePct}%</b></div>
-      <div>• <b>Median P&amp;L:</b> $${mc.medianFinalPnl.toFixed(0)} · <b>P5 Bad Luck:</b> $${mc.p5FinalPnl.toFixed(0)}</div>
-      <div>• <b>P95 Max DD:</b> ${mc.p95MaxDdPct.toFixed(2)}% · <b>P95 Loss Streak:</b> ${mc.p95MaxLossStreak}L</div>
+      <div>• <b>Monte Carlo Bootstrap (${mc.runs} runs):</b> Pass <b class="${mc.passRatePct >= 55 ? "pos" : "neg"}">${mc.passRatePct}%</b> · Ruin <b>${mc.ruinRatePct}%</b></div>
+      <div>• <b>P5 Bad Luck:</b> <span class="${mc.p5FinalPnl >= 0 ? "pos" : "neg"}">$${mc.p5FinalPnl.toFixed(0)}</span> · <b>Median:</b> $${mc.medianFinalPnl.toFixed(0)} · <b>P95 Best:</b> <span class="pos">$${mc.p95FinalPnl.toFixed(0)}</span></div>
+      <div>• <b>Median / P95 Max DD:</b> ${(mc.medianMaxDdPct || 0).toFixed(2)}% / ${mc.p95MaxDdPct.toFixed(2)}% · <b>P95 Streak:</b> ${mc.p95MaxLossStreak}L</div>
     `;
 
     // Session Breakdown
@@ -214,16 +245,35 @@
         </tr>`).join("") + `</tbody>`;
   }
 
+  function getEffectiveStrategy() {
+    return {
+      ...state.strategy,
+      slMode: $("slModeSel").value,
+      slMult: Number($("slMultInp").value) || 1.5,
+      tpMult: Number($("tpMultInp").value) || 2.0,
+      beAtR: Number($("beAtRInp").value) || 0
+    };
+  }
+
+  function setProgress(pct, text) {
+    const wrap = $("btProgressWrap");
+    if (pct === null) { wrap.classList.add("hidden"); return; }
+    wrap.classList.remove("hidden");
+    $("btProgressBar").style.width = `${Math.max(2, Math.min(100, pct))}%`;
+    $("btProgressText").textContent = text || "";
+  }
+
   async function runLiveBacktest() {
     const btn = $("runBtn");
     btn.disabled = true;
     btn.textContent = "⏳ Fetching real candles...";
     setStatus("btStatus", "Fetching closed candles & running zero-lookahead audit...", "");
+    setProgress(5, "Starting data fetch...");
 
     try {
       const strat = getEffectiveStrategy();
       const interval = $("intervalSel").value;
-      const targetBars = Number($("barsInp").value) || 1000;
+      const range = getDateRangeFromUi();
       const baseExec = {
         interval,
         accountSize: Number($("balInp").value) || 5000,
@@ -234,9 +284,12 @@
       };
 
       const out = [];
+      let truncatedNote = "";
       if (state.customBars) {
-        $("dataSourceTag").textContent = `Uploaded CSV (${state.customSymbol})`;
-        const res = btApi.runBacktest(state.customBars, strat, { ...baseExec, symbol: state.customSymbol, interval: "CSV" });
+        const fmtTag = state.customMeta && state.customMeta.detectedFormat === "mt5_bars" ? "MT5 Export Bars CSV" : "Uploaded CSV";
+        $("dataSourceTag").textContent = `${fmtTag} (${state.customSymbol})`;
+        setProgress(65, `Running zero-lookahead audit on ${state.customBars.length.toLocaleString()} CSV candles...`);
+        const res = btApi.runBacktest(state.customBars, strat, { ...baseExec, symbol: state.customSymbol, interval: fmtTag === "MT5 Export Bars CSV" ? "MT5" : "CSV" });
         if (!res.ok) throw new Error(res.error);
         out.push(res);
       } else {
@@ -244,20 +297,40 @@
         const symbols = batch
           ? ["PAXGUSDT", "BTCUSDT", "ETHUSDT", "SOLUSDT"]
           : [$("singleSymSel").value || "PAXGUSDT"];
-        $("dataSourceTag").textContent = "Live Binance Public API (Closed Bars)";
-        for (const sym of symbols) {
-          setStatus("btStatus", `Fetching ${sym} (${interval}, ${targetBars} bars)...`, "");
-          const fetched = await candlesApi.fetchBinanceKlines(sym, interval, targetBars);
+        $("dataSourceTag").textContent = range.mode === "last_1000"
+          ? "Live Binance Public API (Last 1,000 Closed Bars)"
+          : `Live Binance Vision API (${new Date(range.startMs).toISOString().slice(0, 10)} → ${new Date(range.endMs).toISOString().slice(0, 10)})`;
+
+        for (let si = 0; si < symbols.length; si += 1) {
+          const sym = symbols[si];
+          const basePct = (si / symbols.length) * 100;
+          const spanPct = 100 / symbols.length;
+          let fetched;
+          if (range.mode === "last_1000") {
+            setStatus("btStatus", `Fetching ${sym} (${interval}, 1,000 closed bars)...`, "");
+            setProgress(basePct + spanPct * 0.4, `[${si + 1}/${symbols.length}] Fetching ${sym} (${interval})...`);
+            fetched = await candlesApi.fetchBinanceKlines(sym, interval, range.targetBars);
+          } else {
+            fetched = await candlesApi.fetchBinanceKlinesRange(sym, interval, range.startMs, range.endMs, (p) => {
+              const overall = Math.round(basePct + (p.pct / 100) * spanPct);
+              setProgress(overall, `[${si + 1}/${symbols.length}] ${sym} ${interval}: page ${p.page} · ${p.bars.toLocaleString()} closed bars (${p.pct}%)`);
+              setStatus("btStatus", `Fetching ${sym} (${interval}) — ${p.bars.toLocaleString()} closed bars (${p.pct}%)...`, "");
+            });
+            if (fetched.truncated) truncatedNote = " (Note: capped at 65,000 bars — use 1h/4h or shorter custom window for complete history.)";
+          }
           if (!fetched.ok) throw new Error(`${sym}: ${fetched.error}`);
           const res = btApi.runBacktest(fetched.bars, strat, { ...baseExec, symbol: sym, interval });
           if (res.ok) out.push(res);
         }
       }
+      setProgress(100, `Done — audited ${out.length} asset(s).`);
       state.results = out;
       state.activeResultIdx = 0;
       renderResults();
-      setStatus("btStatus", `✅ Completed real-candle audit across ${out.length} asset(s)! Zero same-bar exits verified.`, "ok");
+      syncPineCode();
+      setStatus("btStatus", `✅ Completed real-candle audit across ${out.length} asset(s)! Zero same-bar exits verified.${truncatedNote}`, "ok");
     } catch (err) {
+      setProgress(null);
       setStatus("btStatus", `❌ ${err && err.message ? err.message : String(err)}`, "err");
     } finally {
       btn.disabled = false;
@@ -278,8 +351,14 @@
     });
   });
 
-  ["slModeSel", "slMultInp", "tpMultInp", "beAtRInp"].forEach((id) => {
+  ["slModeSel", "slMultInp", "tpMultInp", "beAtRInp", "balInp", "riskPctInp", "spreadBpsInp", "commBpsInp"].forEach((id) => {
     $(id).addEventListener("change", () => { state._editedParams = true; syncPineCode(); });
+  });
+  $("rangeModeSel").addEventListener("change", () => {
+    const mode = $("rangeModeSel").value;
+    $("customDateRow").classList.toggle("hidden", mode !== "custom");
+    state.customBars = null;
+    state.customMeta = null;
   });
   $("batchModeCb").addEventListener("change", () => {
     $("singleSymSel").classList.toggle("hidden", $("batchModeCb").checked);
@@ -326,7 +405,11 @@
       }
       state.customBars = parsed.bars;
       state.customSymbol = parsed.symbol;
-      setStatus("btStatus", `📂 Loaded ${parsed.bars.length} candles from ${f.name}. Running backtest...`, "ok");
+      state.customMeta = { detectedFormat: parsed.detectedFormat, hasSpread: parsed.hasSpread, avgSpread: parsed.avgSpread };
+      const fmtMsg = parsed.detectedFormat === "mt5_bars"
+        ? `MT5 Export Bars format detected${parsed.hasSpread ? ` (avg <SPREAD>: ${parsed.avgSpread} pts)` : ""}`
+        : "Standard OHLCV CSV detected";
+      setStatus("btStatus", `📂 Loaded ${parsed.bars.length.toLocaleString()} candles from ${f.name} — ${fmtMsg}. Running backtest...`, "ok");
       runLiveBacktest();
     };
     reader.readAsText(f);
@@ -378,6 +461,10 @@
   $("proBtn").addEventListener("click", () => $("proModal").classList.add("show"));
   $("closeProModal").addEventListener("click", () => $("proModal").classList.remove("show"));
   $("closeProModal2").addEventListener("click", () => $("proModal").classList.remove("show"));
+
+  $("guideBtn").addEventListener("click", () => $("guideModal").classList.add("show"));
+  $("closeGuideModal").addEventListener("click", () => $("guideModal").classList.remove("show"));
+  $("closeGuideModal2").addEventListener("click", () => $("guideModal").classList.remove("show"));
 
   // Init
   if (ytParam) {

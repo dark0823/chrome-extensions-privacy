@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>YT Strategy Validator — Test YouTube Trading Strategies with Real Candles</title>
-  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="styles.css?v=1.1.0">
 </head>
 <body>
   <div class="wrap">
@@ -12,11 +12,12 @@
       <div class="brand">
         <div class="logo">🧪</div>
         <div>
-          <h1>YT Strategy Validator</h1>
-          <span>Zero-Lookahead YouTube Strategy Auditor · Pine v6 · Multi-Asset Backtester</span>
+          <h1>YT Strategy Validator <span class="ver-pill">v1.1.0</span></h1>
+          <span>Zero-Lookahead YouTube Strategy Auditor · Pine v6 · 2020–2026 &amp; Tickmill MT5 CSV</span>
         </div>
       </div>
       <div class="nav-actions">
+        <button id="guideBtn" class="btn btn-slate btn-sm" type="button">📖 Guide (MT5 / 6Y)</button>
         <button id="aiKeyBtn" class="btn btn-slate btn-sm" type="button">🔑 BYOK AI Key</button>
         <button id="proBtn" class="badge badge-free" type="button">Free · Upgrade Pro ($19)</button>
         <a class="btn btn-slate btn-sm" href="../index.html">← Extensions</a>
@@ -53,6 +54,7 @@
         </div>
       </div>
       <div id="stratSummary" class="hint" style="margin-bottom:8px;"></div>
+      <div id="rulesReadableBox" class="rules-box hidden"></div>
       <div id="ambiguitiesBox" class="amb-box hidden"></div>
 
       <div class="grid6" style="margin-top:12px;">
@@ -97,11 +99,13 @@
           </select>
         </div>
         <div>
-          <label for="barsInp">Closed Candles</label>
-          <select id="barsInp">
-            <option value="500">500 bars</option>
-            <option value="1000" selected>1,000 bars</option>
-            <option value="1500">1,500 bars</option>
+          <label for="rangeModeSel">History Range</label>
+          <select id="rangeModeSel">
+            <option value="last_1000" selected>Last 1,000 closed bars</option>
+            <option value="1y">Last 1 Year</option>
+            <option value="3y">Last 3 Years</option>
+            <option value="2020_2026">2020 – 2026 (Full 6Y+)</option>
+            <option value="custom">Custom Dates</option>
           </select>
         </div>
         <div>
@@ -111,6 +115,17 @@
         <div>
           <label for="riskPctInp">Risk / Trade (%)</label>
           <input id="riskPctInp" type="number" step="0.25" min="0.1" value="1.0">
+        </div>
+      </div>
+
+      <div id="customDateRow" class="grid2 hidden" style="margin-top:10px;">
+        <div>
+          <label for="startDateInp">Start Date (UTC)</label>
+          <input id="startDateInp" type="date" value="2020-01-01">
+        </div>
+        <div>
+          <label for="endDateInp">End Date (UTC)</label>
+          <input id="endDateInp" type="date" value="2026-12-31">
         </div>
       </div>
 
@@ -140,6 +155,10 @@
           <button id="copyPineBtn" class="btn btn-amber btn-xs" type="button">📋 Copy Pine v6</button>
         </div>
         <pre id="pineCode" class="pine-code"></pre>
+      </div>
+      <div id="btProgressWrap" class="prog-wrap hidden">
+        <div class="prog-track"><div id="btProgressBar" class="prog-fill"></div></div>
+        <div id="btProgressText" class="hint" style="margin-top:4px;font-size:11px;"></div>
       </div>
       <div id="btStatus" class="status-msg"></div>
     </section>
@@ -252,10 +271,52 @@
     </div>
   </div>
 
-  <script src="candle_data.js"></script>
-  <script src="backtest_engine.js"></script>
-  <script src="ai_extractor.js?v=1.0.1"></script>
-  <script src="xlsx_ledger.js"></script>
-  <script src="app.js"></script>
+  <!-- Bilingual Guide Modal (MT5 / 2020-2026 / Accuracy Check) -->
+  <div id="guideModal" class="modal-bg">
+    <div class="modal" style="max-width:640px;max-height:86vh;overflow-y:auto;">
+      <div class="row" style="justify-content:space-between;">
+        <h3>📖 Data Guide: 2020–2026 &amp; Tickmill MT5 CSV</h3>
+        <button id="closeGuideModal" class="btn btn-slate btn-xs" type="button">×</button>
+      </div>
+      <div class="guide-block">
+        <h4>Path A · Binance Public History (2020–2026, Zero Key) / 路径 A：一键拉取 2020–2026 历史 K 线</h4>
+        <ol>
+          <li>Choose <b>History Range → 2020 – 2026 (Full 6Y+)</b> or <b>Custom Dates</b>.</li>
+          <li>Click <b>▶ Run Live Backtest</b> — pulls closed bars from <code>data-api.binance.vision</code> with live pagination progress.</li>
+          <li><i>Tip:</i> <code>4h</code> (6Y ≈ 15k bars) takes ~4s; <code>1h</code> (6Y ≈ 52–60k bars) takes ~15s. <code>15m</code> 6Y exceeds 65k bars, so test 1–2 years at a time.</li>
+        </ol>
+      </div>
+      <div class="guide-block">
+        <h4>Path B · Tickmill / Any MT5 Broker Native CSV / 路径 B：导入 Tickmill / MT5 原生报价</h4>
+        <ol>
+          <li>Open Tickmill MT5 → press <code>Ctrl + U</code> (Symbols) → open the <b>Bars</b> tab.</li>
+          <li>Select symbol (e.g. <code>XAUUSD</code>), timeframe (e.g. <code>H1</code> / <code>M15</code>), dates <code>2020.01.01</code> to <code>2026.12.31</code> → click <b>Request</b> → <b>Export Bars</b> (saves <code>.csv</code>).</li>
+          <li>Click <b>📂 Upload Own OHLCV CSV</b> here and pick that file. Native MT5 format (<code>&lt;DATE&gt;</code> + <code>&lt;TIME&gt;</code>, Tab-separated, dotted dates, <code>&lt;SPREAD&gt;</code>) is auto-detected!</li>
+        </ol>
+      </div>
+      <div class="guide-block">
+        <h4>Path C · TradingView Broker Deep Backtesting / 备用路径：TradingView 券商深测</h4>
+        <p class="hint" style="margin:0;">Click <b>📋 Pine Script v6</b> → <b>Copy Pine v6</b> → paste into TradingView Pine Editor on <code>TICKMILL:XAUUSD</code> or <code>BINANCE:BTCUSDT</code>. It includes exact <code>1%</code> risk sizing, <code>BE Lock</code>, and <code>barstate.isconfirmed</code>. Export Strategy Tester CSV into <b>TV Sniper Journal v1.5 → Audit</b> tab for Monte Carlo.</p>
+      </div>
+      <div class="guide-block">
+        <h4>How to Verify Accuracy (4-Step Spot Check) / 4 步核验回测真假</h4>
+        <ol>
+          <li>Check any trade row in the Audit Ledger (e.g., entry UTC time <code>22:00</code> means signal bar was <code>21:00</code>).</li>
+          <li>Open the exact symbol/timeframe on TradingView and inspect bar <code>21:00</code> close against the plain-English rules shown under Step 2.</li>
+          <li>Confirm entry price matches bar <code>22:00</code> Open (+ half spread) and SL was never touched before TP.</li>
+          <li>Verify realized R matches <code>(Exit − Entry) / SL_Dist</code> after spread &amp; commission.</li>
+        </ol>
+      </div>
+      <div class="row">
+        <button id="closeGuideModal2" class="btn btn-amber" style="flex:1;" type="button">Got it / 明白了</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="candle_data.js?v=1.1.0"></script>
+  <script src="backtest_engine.js?v=1.1.0"></script>
+  <script src="ai_extractor.js?v=1.1.0"></script>
+  <script src="xlsx_ledger.js?v=1.1.0"></script>
+  <script src="app.js?v=1.1.0"></script>
 </body>
 </html>

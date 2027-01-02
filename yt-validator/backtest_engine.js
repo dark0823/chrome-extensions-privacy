@@ -338,10 +338,42 @@
     }
   }
 
+  function describeCondition(c) {
+    if (!c || !c.type) return "Unknown rule";
+    switch (c.type) {
+      case "ema_cross_above": return `EMA(${c.fast || 9}) crosses above EMA(${c.slow || 21})`;
+      case "ema_cross_below": return `EMA(${c.fast || 9}) crosses below EMA(${c.slow || 21})`;
+      case "price_above_ema": return `Close > EMA(${c.period || 50})`;
+      case "price_below_ema": return `Close < EMA(${c.period || 50})`;
+      case "rsi_below": return `RSI(${c.period || 14}) < ${c.level || 35}`;
+      case "rsi_above": return `RSI(${c.period || 14}) > ${c.level || 65}`;
+      case "rsi_cross_above": return `RSI(${c.period || 14}) crosses above ${c.level || 30}`;
+      case "rsi_cross_below": return `RSI(${c.period || 14}) crosses below ${c.level || 70}`;
+      case "macd_cross_above": return `MACD(${c.fast || 12},${c.slow || 26},${c.signal || 9}) crosses above signal`;
+      case "macd_cross_below": return `MACD(${c.fast || 12},${c.slow || 26},${c.signal || 9}) crosses below signal`;
+      case "bb_touch_lower": return `Touches Lower Bollinger(${c.period || 20}, ${c.mult || 2}) & closes inside`;
+      case "bb_touch_upper": return `Touches Upper Bollinger(${c.period || 20}, ${c.mult || 2}) & closes inside`;
+      case "donchian_break_high": return `Close breaks above prior ${c.period || 20}-bar high (excl. current bar)`;
+      case "donchian_break_low": return `Close breaks below prior ${c.period || 20}-bar low (excl. current bar)`;
+      case "liquidity_sweep_low": return "Sweeps prior k=2 confirmed swing low & closes back above";
+      case "liquidity_sweep_high": return "Sweeps prior k=2 confirmed swing high & closes back below";
+      case "bullish_fvg": return "Bullish 3-candle Fair Value Gap (low > high[2])";
+      case "bearish_fvg": return "Bearish 3-candle Fair Value Gap (high < low[2])";
+      case "candle_bullish": return "Signal candle closes bullish (Close > Open)";
+      case "candle_bearish": return "Signal candle closes bearish (Close < Open)";
+      case "session_in": return `UTC Session in [${(Array.isArray(c.sessions) ? c.sessions : SESSIONS).join(", ")}]`;
+      default: return String(c.type);
+    }
+  }
+
   function runMonteCarlo(trades, cfg, runs = 200, seed = 42) {
     const nRuns = Math.max(50, Math.min(2000, Math.round(Number(runs) || 200)));
     if (!trades.length) {
-      return { runs: nRuns, passRatePct: 0, ruinRatePct: 0, p5FinalPnl: 0, medianFinalPnl: 0, p95MaxDdPct: 0, p95MaxLossStreak: 0 };
+      return {
+        method: "bootstrap", runs: nRuns, passRatePct: 0, ruinRatePct: 0,
+        p5FinalPnl: 0, medianFinalPnl: 0, p95FinalPnl: 0,
+        medianMaxDdPct: 0, p95MaxDdPct: 0, p95MaxLossStreak: 0
+      };
     }
     const bal = cfg.accountSize || 5000;
     const maxDdLim = bal * ((cfg.maxDdPct || 10) / 100);
@@ -355,16 +387,13 @@
     let passCount = 0;
     let ruinCount = 0;
 
+    // BOOTSTRAP resampling WITH replacement so P5 / Median / P95 capture true return variance
     for (let r = 0; r < nRuns; r += 1) {
-      for (let i = len - 1; i > 0; i -= 1) {
-        const j = Math.floor(rng() * (i + 1));
-        const tmp = buf[i]; buf[i] = buf[j]; buf[j] = tmp;
-      }
       let eq = bal; let peak = bal; let maxDd = 0;
       let curL = 0; let maxL = 0;
       let passed = false; let ruined = false;
       for (let i = 0; i < len; i += 1) {
-        const p = buf[i];
+        const p = buf[Math.floor(rng() * len)];
         eq += p;
         if (eq > peak) peak = eq;
         const dd = peak - eq;
@@ -385,11 +414,14 @@
     streaks.sort((a, b) => a - b);
     const pct = (arr, q) => arr[Math.min(arr.length - 1, Math.floor((q / 100) * arr.length))];
     return {
+      method: "bootstrap",
       runs: nRuns,
       passRatePct: Number(((passCount / nRuns) * 100).toFixed(1)),
       ruinRatePct: Number(((ruinCount / nRuns) * 100).toFixed(1)),
       p5FinalPnl: Number(pct(finals, 5).toFixed(2)),
       medianFinalPnl: Number(pct(finals, 50).toFixed(2)),
+      p95FinalPnl: Number(pct(finals, 95).toFixed(2)),
+      medianMaxDdPct: Number(pct(maxDds, 50).toFixed(2)),
       p95MaxDdPct: Number(pct(maxDds, 95).toFixed(2)),
       p95MaxLossStreak: Math.round(pct(streaks, 95))
     };
@@ -763,6 +795,7 @@
     createIndicatorCache,
     calcCausalSwings,
     evalCondition,
+    describeCondition,
     runBacktest,
     runMonteCarlo
   };
