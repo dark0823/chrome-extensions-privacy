@@ -25,31 +25,31 @@
 </head>
 <body>
   <div class="wrap">
-    <span class="badge">TV Sniper Journal</span>
+    <span class="badge">TradingView · v1.4.0</span>
     <h1>Privacy Policy</h1>
-    <p class="meta">TV Sniper Journal — TradingView Lot Calculator &amp; Journal (v1.3.0) · Last Updated: December 31, 2026</p>
+    <p class="meta">TV Sniper Journal — TradingView Lot Calculator &amp; Journal (v1.4.0) · Last Updated: January 2, 2027</p>
 
     <h2>1. Overview</h2>
-    <p>TV Sniper Journal is a local-first Chrome extension providing a resizable, floating position size calculator and lossless HD PNG multi-chart trade journal inside TradingView charts, with two-sheet Excel (<code>.xlsx</code>) export (<code>Trade Journal</code> with embedded chart images + <code>Summary</code> breakdown) and optional Bring-Your-Own-Key (BYOK) AI Review Coach &amp; Chart Notes.</p>
+    <p>TV Sniper Journal is a local-first Chrome extension providing a resizable, floating position size calculator with Prop Firm drawdown guards, passive read-only position dialog reading, real spread/commission math, pre-trade checklists, auto UTC session analytics, and lossless HD PNG multi-chart trade journaling inside TradingView charts — with two-sheet Excel (<code>.xlsx</code>) export (<code>Trade Journal</code> with embedded chart images in Columns U+ + <code>Summary</code> breakdown by Setup, Emotion, Session &amp; Symbol), Markdown trade card copy, and optional Bring-Your-Own-Key (BYOK) AI Review Coach &amp; Chart Notes.</p>
 
     <h2>2. Zero Developer Data Collection &amp; Local-First Storage</h2>
     <p>We do <strong>NOT</strong> collect, transmit, sell, rent, or share any trading records, account balances, screenshots, notes, API keys, or browsing history with the developer. All data, settings, and captured chart images remain strictly inside your own browser via Chrome's <code>chrome.storage.local</code> API. No developer backend servers, remote code, or third-party analytics are used.</p>
 
     <h2>3. Optional BYOK AI Features (User-Initiated Only)</h2>
-    <p>TV Sniper Journal v1.3.0 includes two <strong>100% optional</strong> AI features powered by your own API key (BYOK):</p>
+    <p>TV Sniper Journal v1.4.0 includes two <strong>100% optional</strong> AI features powered by your own API key (BYOK):</p>
     <ul>
-      <li><strong>AI Review Coach:</strong> When you click <strong>Run AI Review</strong>, the extension sends only your pre-computed text KPIs (overall stats, Setup/Emotion/Symbol breakdowns, today's stats, and up to 30 recent trade text summaries — <strong>no chart images</strong>) directly from your browser to the AI provider you selected.</li>
+      <li><strong>AI Review Coach:</strong> When you click <strong>Run AI Review</strong>, the extension sends only your pre-computed text KPIs (overall stats, Setup/Emotion/Session/Symbol breakdowns, today's stats, and up to 30 recent trade text summaries — <strong>no chart images</strong>) directly from your browser to the AI provider you selected.</li>
       <li><strong>AI Chart Notes:</strong> When you click <strong>AI Notes</strong>, the extension sends a resized temporary JPEG copy of your selected chart screenshot plus basic trade context (symbol, timeframe tag, direction, planned levels, setup/emotion) directly from your browser to your selected vision-capable AI provider to draft objective chart structure notes.</li>
       <li><strong>Supported Providers:</strong> Google Gemini, OpenAI / ChatGPT, Anthropic Claude, DeepSeek (text coach only), OpenRouter, or your Custom OpenAI-Compatible endpoint (including localhost). Requests go directly to your chosen provider under that provider's own privacy policy.</li>
       <li><strong>API Key Handling:</strong> Your API key is stored locally in <code>chrome.storage.local</code> (<code>tv_sniper_ai_config</code>), is never sent to the developer, and is <strong>excluded from JSON backups</strong>.</li>
       <li><strong>No Background Calls:</strong> AI requests never run automatically; they trigger only when you click <strong>Run AI Review</strong>, <strong>AI Notes</strong>, or <strong>Test Connection</strong>.</li>
     </ul>
 
-    <h2>4. Permissions Used</h2>
+    <h2>4. Permissions Used &amp; Strictly Passive Reading</h2>
     <ul>
-      <li><code>storage</code> &amp; <code>unlimitedStorage</code>: Stores calculator settings, trade logs, lossless HD PNG chart screenshots, custom setups/emotions, panel layout/theme, local BYOK AI config (key never exported), AI trial count, and license status locally without hitting Chrome's default 10 MB quota.</li>
+      <li><code>storage</code> &amp; <code>unlimitedStorage</code>: Stores calculator settings (including spread, commission, drawdown limits, and checklist rules), trade logs, lossless HD PNG chart screenshots, custom setups/emotions, panel layout/theme, local BYOK AI config (key never exported), AI trial count, and license status locally without hitting Chrome's default 10 MB quota.</li>
       <li><code>activeTab</code>: Supports user-initiated tab screenshot capture and interaction with the active TradingView chart tab.</li>
-      <li><code>host_permissions</code> (<code>&lt;all_urls&gt;</code> + <code>tradingview.com</code>): Content scripts inject <strong>only</strong> on <code>tradingview.com</code>. The <code>&lt;all_urls&gt;</code> permission is required in Manifest V3 so <code>chrome.tabs.captureVisibleTab()</code> can capture your TradingView chart image when you click <strong>Snap (+1)</strong> or <strong>Capture &amp; Log</strong>, and so the background service worker can send direct browser requests to the BYOK AI provider you choose (including custom OpenAI-compatible endpoints) when you explicitly click an AI action.</li>
+      <li><code>host_permissions</code> (<code>&lt;all_urls&gt;</code> + <code>tradingview.com</code>): Content scripts inject <strong>only</strong> on <code>tradingview.com</code>. The <strong>Read TV Position</strong> button is strictly passive and user-initiated — it only reads numeric values from an already-open position settings dialog when clicked and never automates clicks or sweeps parameters. Economic calendar quick links open in a new tab with zero scraping.</li>
     </ul>
 
     <h2>5. Data Control &amp; Deletion</h2>

@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>TV Sniper Journal v1.3.1 — User Manual &amp; Quick Start Guide</title>
+  <title>TV Sniper Journal v1.4.0 — User Manual &amp; Quick Start Guide</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
@@ -82,9 +82,9 @@
       </div>
     </div>
 
-    <span class="badge">TradingView · v1.3.1 · Local-First</span>
+    <span class="badge">TradingView · v1.4.0 · Local-First</span>
     <h1>TV Sniper Journal — User Manual</h1>
-    <p class="sub">Complete guide to position sizing, multi-timeframe HD chart journaling, 2-sheet Excel (.xlsx) export, BYOK AI Review Coach, and 60-second API Key setup. / 完整使用说明、多周期截图 Excel 导出与 60 秒获取免费 API Key 教程。</p>
+    <p class="sub">Complete guide to Prop Firm DD guards, passive Read TV Position, spread/commission math, session analytics, 2-sheet Excel (.xlsx) export, Copy MD &amp; BYOK AI setup. / 完整使用说明、Prop DD 风控条、点差佣金精算、多周期截图 Excel 导出与 60 秒获取免费 API Key 教程。</p>
 
     <div class="card">
       <h2>1. Quick Start &amp; Window Controls (快速上手与窗口控制)</h2>
@@ -101,27 +101,30 @@
     <div class="card">
       <h2>2. All 3 Tabs Explained (3 大标签页功能)</h2>
 
-      <h3>① Calc &amp; Log Tab (仓位计算 + 多周期高清抓图)</h3>
+      <h3>① Calc &amp; Log Tab (Prop DD 风控 + 仓位计算 + 检查清单 + 多周期抓图)</h3>
       <ul>
-        <li><strong>Auto Symbol &amp; Price Sync:</strong> Reads your active TradingView ticker and live price automatically (click <code>↻</code> to re-sync).</li>
-        <li><strong>13 Built-in Instruments:</strong> <code>XAUUSD</code>, <code>XAGUSD</code>, <code>EURUSD</code>, <code>GBPUSD</code>, dynamic <code>USDJPY</code>, <code>NAS100</code>, <code>US30</code>, <code>SPX500</code>, <code>USOIL</code>, <code>BTCUSD</code>, <code>CRYPTO</code>, <code>STOCK</code>, and <strong><code>Custom $/Point</code></strong>.</li>
+        <li><strong>Prop Firm Drawdown Guard:</strong> Live <code>Daily DD</code> and <code>Max DD</code> progress bars (green → amber ≥70% → red ≥90%) configured in the <code>Pro</code> tab.</li>
+        <li><strong>Auto Symbol, Price &amp; <code>🧲 Read TV Position</code>:</strong> Reads your active TradingView ticker automatically. Double-click any Long/Short Position box on your chart so its Settings dialog is open, then click <code>🧲 Read TV Position</code> to pull Entry, SL &amp; TP cleanly (ignores Ticks, strictly passive &amp; ban-safe).</li>
+        <li><strong>14 Built-in Instruments:</strong> <code>XAUUSD</code>, <code>XAGUSD</code>, <code>EURUSD</code>, <code>GBPUSD</code>, dynamic <code>USDJPY</code>, <strong>17 <code>FX Crosses</code></strong>, <code>NAS100</code>, <code>US30</code>, <code>SPX500</code>, <code>USOIL</code>, <code>BTCUSD</code>, <code>CRYPTO</code>, <code>STOCK</code>, and <strong><code>Custom $/Point</code></strong>.</li>
+        <li><strong>Real Spread &amp; Commission:</strong> Enter broker spread (pips/pts) and round-trip commission (<code>$/Lot</code>) so worst-case stop-outs never exceed target risk and Net R:R stays realistic.</li>
+        <li><strong>Pre-Trade Checklist &amp; Calendar Links:</strong> Customize your own checklist rules (score e.g. <code>4/4</code> saved per trade) and click <strong><code>📅</code></strong> in the header to open ForexFactory, FinancialJuice, or Investing calendars in a new tab.</li>
         <li><strong>Quick Risk &amp; TP:</strong> Switch <code>%</code> or <code>$</code> mode with <code>0.25% / 0.5% / 1% / 2%</code> quick chips; calculate <code>1R / 1.5R / 2R / 3R</code> TP in 1 click; copy lot size or full trade plan instantly.</li>
-        <li><strong>Today Guard &amp; Custom Tags:</strong> Tracks daily trades, P&amp;L, and consecutive-loss alerts. Includes 10 Setups + 6 Emotions plus persistent <code>+ Custom Setup...</code> / <code>+ Custom Emotion...</code> (add &amp; delete anytime).</li>
         <li><strong>Multi-Chart HD Capture:</strong> Pick a timeframe tag (<code>D1 / H4 / H1 / M15 / M5 / M1 / Entry / Exit</code>) → click <code>📸 Snap (+1)</code> → switch charts and snap more → click <code>✅ Save (N charts)</code>. Saved as crisp lossless PNGs inside unlimited local browser storage.</li>
         <li><strong>✨ AI Notes (BYOK):</strong> Drafts 2–4 objective structure bullets from your chart screenshot directly into your Notes field for review (no price predictions or signals).</li>
       </ul>
 
-      <h3>② Journal Tab (复盘日志 + AI 教练 + 双表 Excel)</h3>
+      <h3>② Journal Tab (复盘日志 + Session 拆解 + Copy MD + AI 教练 + 双表 Excel)</h3>
       <ul>
-        <li>Live KPIs (<code>Trades</code>, <code>Win Rate</code>, <code>Net P&amp;L</code>, <code>Avg R</code>) plus a collapsible <strong><code>📊 Breakdown</code></strong> table by Setup, Emotion, or Symbol.</li>
-        <li><strong>🧠 AI Review (BYOK):</strong> Analyzes your pre-computed text KPIs and recent trades (no chart images uploaded) across 8 languages, with small-sample caution below 20 trades.</li>
-        <li>Filter by <code>ALL / OPEN / WIN / LOSS / BE</code>, search notes/symbols, edit entries inline (<code>✏️</code>), add follow-up charts (<code>+ 📸 Add Chart</code>), and delete safely with 2-click confirmation.</li>
-        <li><strong>📊 Excel (.xlsx) + Summary:</strong> Exports a native 2-sheet workbook: (1) <code>Trade Journal</code> with all HD PNG charts embedded horizontally across Columns <code>Q, R, S...</code>, and (2) <code>Summary</code> with overall KPIs and Setup / Emotion / Symbol breakdowns.</li>
+        <li>Live KPIs (<code>Trades</code>, <code>Win Rate</code>, <code>Net P&amp;L</code>, <code>Avg R</code>) plus a collapsible <strong><code>📊 Breakdown</code></strong> table by <strong>Setup, Emotion, Session, or Symbol</strong> (each trade is auto-tagged with UTC session: <code>Asia / London / London/NY Overlap / New York</code>, editable inline).</li>
+        <li><strong>📋 Copy MD:</strong> One click copies a clean Markdown trade card for Notion, Obsidian, or Discord.</li>
+        <li><strong>🧠 AI Review (BYOK):</strong> Analyzes your pre-computed text KPIs and recent trades (including Session &amp; Checklist, no chart images uploaded) across 8 languages, with small-sample caution below 20 trades.</li>
+        <li>Filter by <code>ALL / OPEN / WIN / LOSS / BE</code>, search notes/symbols/sessions, edit entries inline (<code>✏️</code>), add follow-up charts (<code>+ 📸 Add Chart</code>), and delete safely with 2-click confirmation.</li>
+        <li><strong>📊 Excel (.xlsx) + Summary:</strong> Exports a native 2-sheet workbook: (1) <code>Trade Journal</code> with Session, Spread, Comm, Checklist columns + all HD PNG charts embedded horizontally across Columns <code>U, V, W...</code>, and (2) <code>Summary</code> with overall KPIs and Setup / Emotion / Symbol / Session breakdowns.</li>
       </ul>
 
-      <h3>③ Pro Tab (授权、AI 配置、风险红线与备份)</h3>
+      <h3>③ Pro Tab (授权、DD 红线、AI 配置与备份)</h3>
       <ul>
-        <li>Customize <code>Max Risk Alert (%)</code>, switch Dark/Light theme, reset layout, configure your BYOK AI key, activate your Gumroad Pro Lifetime License, and run JSON Export/Import backups (<strong>API keys are never exported</strong>).</li>
+        <li>Customize <code>Max Risk Alert (%)</code>, <code>Daily DD Limit (%)</code>, and <code>Max Total DD (%)</code>; switch Dark/Light theme; reset layout; configure your BYOK AI key; activate your Gumroad Pro Lifetime License; and run JSON Export/Import backups (<strong>API keys are never exported</strong>).</li>
       </ul>
     </div>
 
