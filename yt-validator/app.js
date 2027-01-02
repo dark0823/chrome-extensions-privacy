@@ -5,6 +5,7 @@
   const ledgerApi = window.YTVLedger;
 
   const AI_KEY_STORAGE = "ytv_byok_ai_config";
+  const THEME_STORAGE = "ytv_theme";
   const state = {
     strategy: btApi.PRESET_STRATEGIES[0],
     aiConfig: { provider: "gemini", model: "gemini-3.5-flash-lite", apiKey: "" },
@@ -14,6 +15,36 @@
     customSymbol: "CUSTOM",
     customMeta: null
   };
+
+  function fmtUsd(val, decimals = 0, showPlus = false) {
+    const n = Number(val) || 0;
+    const neg = n < 0;
+    const abs = Math.abs(n).toLocaleString("en-US", {
+      minimumFractionDigits: decimals,
+      maximumFractionDigits: decimals
+    });
+    if (neg) return `-$${abs}`;
+    return showPlus && n > 0 ? `+$${abs}` : `$${abs}`;
+  }
+
+  function isDarkTheme() {
+    return document.documentElement.getAttribute("data-theme") === "dark";
+  }
+
+  function syncThemeButton() {
+    const dark = isDarkTheme();
+    const lbl = $("themeToggleLabel");
+    const btn = $("themeToggleBtn");
+    if (lbl) lbl.textContent = dark ? "Light" : "Dark";
+    if (btn) {
+      const svg = btn.querySelector("svg");
+      if (svg) {
+        svg.innerHTML = dark
+          ? '<circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>'
+          : '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>';
+      }
+    }
+  }
 
   // Load saved local AI key
   try {
@@ -42,13 +73,13 @@
       const b = document.createElement("button");
       b.type = "button";
       b.className = `chip${state.strategy.id === st.id ? " active" : ""}`;
-      b.textContent = `⚡ ${st.name}`;
+      b.textContent = st.name;
       b.addEventListener("click", () => {
         state.strategy = { ...st };
         state.customBars = null;
         renderStrategyCard();
         renderPresetChips();
-        setStatus("extractStatus", `Loaded preset: ${st.name} — click ▶ Run Live Backtest!`, "ok");
+        setStatus("extractStatus", `Loaded preset: ${st.name} — ready to run live backtest.`, "ok");
       });
       wrap.appendChild(b);
     });
@@ -124,22 +155,38 @@
   }
 
   function buildEquitySvg(curve, bal) {
-    if (!Array.isArray(curve) || curve.length < 2) return `<div class="hint" style="padding:30px;text-align:center;">No closed trades generated.</div>`;
-    const w = 520; const h = 190; const pad = 12;
+    if (!Array.isArray(curve) || curve.length < 2) return `<div class="hint" style="padding:36px;text-align:center;">No closed trades generated.</div>`;
+    const dark = isDarkTheme();
+    const w = 520; const h = 196; const padX = 12; const padTop = 30; const padBot = 14;
     const minV = Math.min(...curve, bal);
     const maxV = Math.max(...curve, bal);
     const span = Math.max(1, maxV - minV);
-    const path = curve.map((v, i) => {
-      const x = pad + (i / Math.max(1, curve.length - 1)) * (w - pad * 2);
-      const y = h - pad - ((v - minV) / span) * (h - pad * 2);
-      return `${i === 0 ? "M" : "L"}${x.toFixed(1)},${y.toFixed(1)}`;
-    }).join(" ");
-    const baseY = h - pad - ((bal - minV) / span) * (h - pad * 2);
-    const col = curve[curve.length - 1] >= bal ? "#10b981" : "#f43f5e";
-    return `<svg viewBox="0 0 ${w} ${h}" width="100%" height="190" style="display:block;background:#0b1120;border:1px solid #334155;border-radius:9px;">
-      <line x1="${pad}" y1="${baseY.toFixed(1)}" x2="${w - pad}" y2="${baseY.toFixed(1)}" stroke="#475569" stroke-dasharray="4 4"/>
-      <path d="${path}" fill="none" stroke="${col}" stroke-width="2.3"/>
-      <text x="16" y="22" fill="#94a3b8" font-size="11" font-family="sans-serif">Peak: $${Math.max(...curve).toFixed(0)} · Min: $${Math.min(...curve).toFixed(0)}</text>
+    const pts = curve.map((v, i) => {
+      const x = padX + (i / Math.max(1, curve.length - 1)) * (w - padX * 2);
+      const y = h - padBot - ((v - minV) / span) * (h - padTop - padBot);
+      return [x, y];
+    });
+    const linePath = pts.map(([x, y], i) => `${i === 0 ? "M" : "L"}${x.toFixed(1)},${y.toFixed(1)}`).join(" ");
+    const areaPath = `${linePath} L${pts[pts.length - 1][0].toFixed(1)},${(h - padBot).toFixed(1)} L${pts[0][0].toFixed(1)},${(h - padBot).toFixed(1)} Z`;
+    const baseY = h - padBot - ((bal - minV) / span) * (h - padTop - padBot);
+    const up = curve[curve.length - 1] >= bal;
+    const col = up ? (dark ? "#30d158" : "#1e9e49") : (dark ? "#ff453a" : "#d70015");
+    const bg = dark ? "#111113" : "#ffffff";
+    const bd = dark ? "rgba(255,255,255,0.08)" : "rgba(0,0,0,0.07)";
+    const gridCol = dark ? "rgba(255,255,255,0.16)" : "rgba(0,0,0,0.16)";
+    const txtCol = dark ? "#a1a1a6" : "#6e6e73";
+    const gradId = `eqGrad_${up ? "up" : "dn"}_${dark ? "d" : "l"}`;
+    return `<svg viewBox="0 0 ${w} ${h}" width="100%" height="196" style="display:block;background:${bg};border:1px solid ${bd};border-radius:12px;">
+      <defs>
+        <linearGradient id="${gradId}" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="${col}" stop-opacity="${dark ? "0.32" : "0.22"}"/>
+          <stop offset="100%" stop-color="${col}" stop-opacity="0.01"/>
+        </linearGradient>
+      </defs>
+      <line x1="${padX}" y1="${baseY.toFixed(1)}" x2="${w - padX}" y2="${baseY.toFixed(1)}" stroke="${gridCol}" stroke-dasharray="4 4"/>
+      <path d="${areaPath}" fill="url(#${gradId})"/>
+      <path d="${linePath}" fill="none" stroke="${col}" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>
+      <text x="14" y="20" fill="${txtCol}" font-size="11" font-weight="500" font-family="-apple-system,BlinkMacSystemFont,sans-serif">Peak ${fmtUsd(Math.max(...curve), 0)}  ·  Min ${fmtUsd(Math.min(...curve), 0)}</text>
     </svg>`;
   }
 
@@ -155,21 +202,24 @@
     // Verdict banner
     const vb = $("verdictBanner");
     vb.className = `verdict-banner ${active.verdict}`;
-    const vIcon = active.verdict === "SURVIVED" ? "✅" : (active.verdict === "FAILED" ? "❌" : "⚠️");
+    const vBadgeCls = active.verdict === "SURVIVED" ? "badge-green" : (active.verdict === "FAILED" ? "badge-red" : "badge-pro");
     vb.innerHTML = `
       <div>
-        <div class="v-big">${vIcon} ${active.verdict} — ${active.symbol} (${active.interval})</div>
+        <div class="row" style="gap:10px;margin-bottom:4px;">
+          <span class="v-big">${active.verdict} — ${active.symbol}</span>
+          <span class="badge ${vBadgeCls}">${active.interval}</span>
+        </div>
         <div class="hint">${active.barsCount.toLocaleString()} closed bars audited (${new Date(active.fromTime).toISOString().slice(0, 10)} → ${new Date(active.toTime).toISOString().slice(0, 10)}) · Same-bar exits: <b>${active.sameBarExits}</b></div>
       </div>
       <div style="text-align:right;">
-        <div style="font-size:24px;font-weight:900;" class="${active.netPnl >= 0 ? "pos" : "neg"}">${active.netPnl >= 0 ? "+" : "-"}$${Math.abs(active.netPnl).toFixed(2)}</div>
-        <div class="hint">PF ${active.profitFactor.toFixed(2)} · WR ${active.winRate.toFixed(1)}% · Max DD ${active.maxDdPct.toFixed(2)}%</div>
+        <div class="v-pnl ${active.netPnl >= 0 ? "pos" : "neg"}">${fmtUsd(active.netPnl, 2, true)}</div>
+        <div class="hint" style="margin-top:3px;">PF ${active.profitFactor.toFixed(2)} · WR ${active.winRate.toFixed(1)}% · Max DD ${active.maxDdPct.toFixed(2)}%</div>
       </div>
     `;
 
     // KPI grid
     $("kpiGrid").innerHTML = `
-      <div class="kpi"><div class="v">${active.total}</div><div class="l">Trades (${active.wins}W-${active.losses}L)</div></div>
+      <div class="kpi"><div class="v">${active.total}</div><div class="l">Trades (${active.wins}W · ${active.losses}L)</div></div>
       <div class="kpi"><div class="v">${active.winRate.toFixed(1)}%</div><div class="l">Win Rate</div></div>
       <div class="kpi"><div class="v">${active.profitFactor.toFixed(2)}</div><div class="l">Profit Factor</div></div>
       <div class="kpi"><div class="v">${active.avgR >= 0 ? "+" : ""}${active.avgR.toFixed(2)}R</div><div class="l">Avg Realized R</div></div>
@@ -179,14 +229,14 @@
     const mt = $("matrixTable");
     mt.innerHTML = `<thead><tr><th>Asset</th><th>TF</th><th>Bars</th><th>Trades</th><th>Win %</th><th>PF</th><th>Net P&amp;L</th><th>Max DD %</th><th>MC Pass %</th><th>Verdict</th></tr></thead><tbody>` +
       state.results.map((r, idx) => `
-        <tr data-idx="${idx}" style="cursor:pointer;${idx === state.activeResultIdx ? "background:rgba(245,158,11,0.12);" : ""}">
+        <tr data-idx="${idx}" class="${idx === state.activeResultIdx ? "row-selected" : ""}" style="cursor:pointer;">
           <td><b>${r.symbol}</b></td>
           <td>${r.interval}</td>
-          <td>${r.barsCount}</td>
+          <td>${r.barsCount.toLocaleString()}</td>
           <td>${r.total}</td>
           <td>${r.winRate.toFixed(1)}%</td>
           <td>${r.profitFactor.toFixed(2)}</td>
-          <td class="${r.netPnl >= 0 ? "pos" : "neg"}">${r.netPnl >= 0 ? "+" : "-"}$${Math.abs(r.netPnl).toFixed(2)}</td>
+          <td class="${r.netPnl >= 0 ? "pos" : "neg"}">${fmtUsd(r.netPnl, 2, true)}</td>
           <td>${r.maxDdPct.toFixed(2)}%</td>
           <td>${r.monteCarlo.passRatePct}%</td>
           <td><span class="badge ${r.verdict === "SURVIVED" ? "badge-green" : (r.verdict === "FAILED" ? "badge-red" : "badge-pro")}">${r.verdict}</span></td>
@@ -202,17 +252,20 @@
     $("eqTitle").textContent = `Equity Curve — ${active.symbol} (${active.interval})`;
     $("eqSvgWrap").innerHTML = buildEquitySvg(active.equityCurve, bal);
 
-    // Prop Firm & Monte Carlo
+    // Prop Firm & Bootstrap Monte Carlo (First-Hit: Pass% + Ruin% <= 100%)
     const pa = active.propAudit;
     const mc = active.monteCarlo;
+    const openPct = mc.openRatePct != null ? mc.openRatePct : Math.max(0, Number((100 - mc.passRatePct - mc.ruinRatePct).toFixed(1)));
     $("propMcWrap").innerHTML = `
-      <div>• <b>Prop Daily Breaches (&gt;${pa.dailyDdPct}%):</b> <span class="${pa.dailyBreaches > 0 ? "neg" : "pos"}">${pa.dailyBreaches}</span> (Worst Day: ${pa.worstDayPct.toFixed(2)}%)</div>
-      <div>• <b>Prop Max DD Breached (&gt;${pa.maxDdPct}%):</b> <span class="${pa.maxDdBreached ? "neg" : "pos"}">${pa.maxDdBreached ? "YES (FAILED)" : "NO (SAFE)"}</span></div>
-      <div>• <b>Max Consecutive Losses:</b> ${active.maxConsecLosses}L</div>
-      <hr style="border:none;border-top:1px solid #1e293b;margin:8px 0;">
-      <div>• <b>Monte Carlo Bootstrap (${mc.runs} runs):</b> Pass <b class="${mc.passRatePct >= 55 ? "pos" : "neg"}">${mc.passRatePct}%</b> · Ruin <b>${mc.ruinRatePct}%</b></div>
-      <div>• <b>P5 Bad Luck:</b> <span class="${mc.p5FinalPnl >= 0 ? "pos" : "neg"}">$${mc.p5FinalPnl.toFixed(0)}</span> · <b>Median:</b> $${mc.medianFinalPnl.toFixed(0)} · <b>P95 Best:</b> <span class="pos">$${mc.p95FinalPnl.toFixed(0)}</span></div>
-      <div>• <b>Median / P95 Max DD:</b> ${(mc.medianMaxDdPct || 0).toFixed(2)}% / ${mc.p95MaxDdPct.toFixed(2)}% · <b>P95 Streak:</b> ${mc.p95MaxLossStreak}L</div>
+      <div class="mc-stat-row"><span class="mc-label">Prop Daily Breaches (&gt;${pa.dailyDdPct}%)</span><span class="mc-val ${pa.dailyBreaches > 0 ? "neg" : "pos"}">${pa.dailyBreaches} <span class="hint">(Worst ${pa.worstDayPct.toFixed(2)}%)</span></span></div>
+      <div class="mc-stat-row"><span class="mc-label">Prop Max DD (&gt;${pa.maxDdPct}%)</span><span class="mc-val ${pa.maxDdBreached ? "neg" : "pos"}">${pa.maxDdBreached ? "BREACHED (FAILED)" : "SAFE"}</span></div>
+      <div class="mc-stat-row"><span class="mc-label">Max Consecutive Losses</span><span class="mc-val">${active.maxConsecLosses}L</span></div>
+      <hr class="mc-divider">
+      <div class="mc-stat-row"><span class="mc-label">Bootstrap First-Hit (${mc.runs} runs)</span><span class="mc-val"><span class="${mc.passRatePct >= 55 ? "pos" : "neg"}">Pass ${mc.passRatePct}%</span> · <span class="neg">Ruin ${mc.ruinRatePct}%</span> · <span class="hint">Open ${openPct}%</span></span></div>
+      <div class="mc-stat-row"><span class="mc-label">P5 Bad Luck</span><span class="mc-val ${mc.p5FinalPnl >= 0 ? "pos" : "neg"}">${fmtUsd(mc.p5FinalPnl, 0, true)}</span></div>
+      <div class="mc-stat-row"><span class="mc-label">Median · P95 Best</span><span class="mc-val">${fmtUsd(mc.medianFinalPnl, 0, true)} · <span class="pos">${fmtUsd(mc.p95FinalPnl, 0, true)}</span></span></div>
+      <div class="mc-stat-row"><span class="mc-label">Median / P95 Max DD</span><span class="mc-val">${(mc.medianMaxDdPct || 0).toFixed(2)}% / ${mc.p95MaxDdPct.toFixed(2)}%</span></div>
+      <div class="mc-stat-row"><span class="mc-label">P95 Loss Streak</span><span class="mc-val">${mc.p95MaxLossStreak}L</span></div>
     `;
 
     // Session Breakdown
@@ -223,7 +276,7 @@
           <td>${g.total}</td>
           <td>${g.wins}-${g.losses}</td>
           <td>${g.winRate.toFixed(1)}%</td>
-          <td class="${g.netPnl >= 0 ? "pos" : "neg"}">${g.netPnl >= 0 ? "+" : "-"}$${Math.abs(g.netPnl).toFixed(2)}</td>
+          <td class="${g.netPnl >= 0 ? "pos" : "neg"}">${fmtUsd(g.netPnl, 2, true)}</td>
         </tr>`).join("") + `</tbody>`;
 
     // Trade-by-Trade Audit Ledger (cap DOM at 60 rows; Excel/CSV export ALL!)
@@ -243,7 +296,7 @@
           <td>${t.exitReason}</td>
           <td><b>${t.outcome}</b></td>
           <td class="${t.realizedR >= 0 ? "pos" : "neg"}">${t.realizedR >= 0 ? "+" : ""}${t.realizedR.toFixed(2)}R</td>
-          <td class="${t.netPnl >= 0 ? "pos" : "neg"}">${t.netPnl >= 0 ? "+" : "-"}$${Math.abs(t.netPnl).toFixed(2)}</td>
+          <td class="${t.netPnl >= 0 ? "pos" : "neg"}">${fmtUsd(t.netPnl, 2, true)}</td>
         </tr>`).join("") + `</tbody>`;
   }
 
@@ -267,8 +320,9 @@
 
   async function runLiveBacktest() {
     const btn = $("runBtn");
+    const origHtml = btn.innerHTML;
     btn.disabled = true;
-    btn.textContent = "⏳ Fetching real candles...";
+    btn.textContent = "Fetching real candles...";
     setStatus("btStatus", "Fetching closed candles & running zero-lookahead audit...", "");
     setProgress(5, "Starting data fetch...");
 
@@ -336,7 +390,7 @@
       setStatus("btStatus", `❌ ${err && err.message ? err.message : String(err)}`, "err");
     } finally {
       btn.disabled = false;
-      btn.textContent = "▶ Run Live Backtest";
+      btn.innerHTML = origHtml;
     }
   }
 
@@ -349,7 +403,7 @@
   $("copyPineBtn").addEventListener("click", () => {
     navigator.clipboard.writeText($("pineCode").textContent).then(() => {
       $("copyPineBtn").textContent = "Copied ✓";
-      setTimeout(() => { $("copyPineBtn").textContent = "📋 Copy Pine v6"; }, 1400);
+      setTimeout(() => { $("copyPineBtn").textContent = "Copy Pine v6"; }, 1400);
     });
   });
 
@@ -368,8 +422,9 @@
 
   $("extractBtn").addEventListener("click", async () => {
     const btn = $("extractBtn");
+    const origHtml = btn.innerHTML;
     btn.disabled = true;
-    btn.textContent = "⏳ AI Analyzing...";
+    btn.textContent = "Analyzing...";
     setStatus("extractStatus", "Sending to your BYOK AI provider...", "");
     try {
       const strat = await aiApi.extractStrategy(state.aiConfig, {
@@ -388,7 +443,7 @@
       if (/API Key/i.test(String(err && err.message))) $("aiModal").classList.add("show");
     } finally {
       btn.disabled = false;
-      btn.textContent = "✨ Extract Strategy & Pine v6";
+      btn.innerHTML = origHtml;
     }
   });
 
@@ -468,7 +523,20 @@
   $("closeGuideModal").addEventListener("click", () => $("guideModal").classList.remove("show"));
   $("closeGuideModal2").addEventListener("click", () => $("guideModal").classList.remove("show"));
 
+  $("themeToggleBtn").addEventListener("click", () => {
+    const next = isDarkTheme() ? "light" : "dark";
+    if (next === "dark") document.documentElement.setAttribute("data-theme", "dark");
+    else document.documentElement.removeAttribute("data-theme");
+    try { localStorage.setItem(THEME_STORAGE, next); } catch (_e) {}
+    syncThemeButton();
+    if (state.results.length) {
+      const active = state.results[state.activeResultIdx] || state.results[0];
+      $("eqSvgWrap").innerHTML = buildEquitySvg(active.equityCurve, Number($("balInp").value) || 5000);
+    }
+  });
+
   // Init
+  syncThemeButton();
   if (ytParam) {
     $("ytUrlInput").value = ytParam;
     setStatus("extractStatus", `Imported from YouTube: ${titleParam || ytParam} — click ✨ Extract Strategy (needs BYOK key) or try a preset below!`, "ok");

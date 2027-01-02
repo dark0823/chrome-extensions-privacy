@@ -4,38 +4,79 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>YT Strategy Validator — Test YouTube Trading Strategies with Real Candles</title>
-  <link rel="stylesheet" href="styles.css?v=1.1.0">
+  <script>
+    (function () {
+      try {
+        var t = localStorage.getItem("ytv_theme");
+        if (t === "dark") document.documentElement.setAttribute("data-theme", "dark");
+      } catch (e) {}
+    })();
+  </script>
+  <link rel="stylesheet" href="styles.css?v=1.2.0">
 </head>
 <body>
-  <div class="wrap">
-    <nav class="nav">
+  <!-- Sticky macOS Frosted Topbar -->
+  <header class="topbar">
+    <div class="topbar-inner">
       <div class="brand">
-        <div class="logo">🧪</div>
-        <div>
-          <h1>YT Strategy Validator <span class="ver-pill">v1.1.0</span></h1>
-          <span>Zero-Lookahead YouTube Strategy Auditor · Pine v6 · 2020–2026 &amp; Tickmill MT5 CSV</span>
+        <svg class="app-icon" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <defs>
+            <linearGradient id="ytvSquircle" x1="0" y1="0" x2="32" y2="32" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#0A84FF"/>
+              <stop offset="100%" stop-color="#0055C4"/>
+            </linearGradient>
+          </defs>
+          <rect width="32" height="32" rx="8" fill="url(#ytvSquircle)"/>
+          <path d="M7 21.5L12.5 16L16.5 19.5L25 10.5" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M20.5 10.5H25V15" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <div class="brand-name">
+          <span>YT Strategy Validator</span>
+          <span class="ver-pill">v1.2</span>
         </div>
       </div>
       <div class="nav-actions">
-        <button id="guideBtn" class="btn btn-slate btn-sm" type="button">📖 Guide (MT5 / 6Y)</button>
-        <button id="aiKeyBtn" class="btn btn-slate btn-sm" type="button">🔑 BYOK AI Key</button>
-        <button id="proBtn" class="badge badge-free" type="button">Free · Upgrade Pro ($19)</button>
-        <a class="btn btn-slate btn-sm" href="../index.html">← Extensions</a>
+        <button id="themeToggleBtn" class="theme-seg" type="button" title="Toggle Light / Space Black theme">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+          <span id="themeToggleLabel">Dark</span>
+        </button>
+        <button id="guideBtn" class="btn btn-slate btn-sm" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+          <span class="hide-sm">Guide (MT5 / 6Y)</span>
+        </button>
+        <button id="aiKeyBtn" class="btn btn-slate btn-sm" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="7.5" cy="15.5" r="4.5"/><path d="M21 2l-9.6 9.6"/><path d="M15.5 7.5l3 3"/></svg>
+          <span class="hide-sm">AI Key</span>
+        </button>
+        <button id="proBtn" class="badge badge-free" type="button">Pro · $19</button>
+        <a class="btn btn-slate btn-sm hide-sm" href="../index.html">Extensions</a>
       </div>
-    </nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <!-- Minimalist Apple Hero -->
+    <section class="hero">
+      <div class="hero-eyebrow"><span class="dot"></span>100% Client-Side · Zero Look-Ahead Engine</div>
+      <h1>Audit any YouTube strategy.</h1>
+      <p>Extract rules into zero-leakage Pine Script v6 and stress-test against real 2020–2026 Binance or Tickmill MT5 candles directly in your browser.</p>
+    </section>
 
     <!-- STEP 1: YouTube URL / Transcript / Presets -->
     <section class="card">
       <div class="step-hdr">
-        <div class="step-title"><span class="step-num">1</span> Paste a YouTube Trading Video (or Try a Preset)</div>
-        <span class="badge badge-green">100% Client-Side · Zero Server</span>
+        <div class="step-title"><span class="step-num">1</span>Paste a YouTube Video or Choose a Preset</div>
+        <span class="badge badge-green">Zero Server · Private</span>
       </div>
       <div class="url-row">
         <input id="ytUrlInput" type="url" placeholder="https://www.youtube.com/watch?v=...  (Paste any public trading strategy video)">
-        <button id="extractBtn" class="btn btn-amber" type="button">✨ Extract Strategy &amp; Pine v6</button>
+        <button id="extractBtn" class="btn btn-primary" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 5.8L20 11l-6.1 2.2L12 19l-1.9-5.8L4 11l6.1-2.2L12 3z"/></svg>
+          Extract Strategy &amp; Pine v6
+        </button>
       </div>
-      <div style="margin-top:9px;">
-        <button id="toggleTransBtn" class="btn btn-slate btn-xs" type="button">+ Paste Video Transcript / Strategy Notes (optional — required for non-Gemini models)</button>
+      <div style="margin-top:10px;">
+        <button id="toggleTransBtn" class="btn btn-slate btn-xs" type="button">+ Paste Transcript or Strategy Notes (required for non-Gemini models)</button>
         <div id="transWrap" class="hidden" style="margin-top:8px;">
           <textarea id="transcriptInput" placeholder="Paste YouTube transcript or describe the strategy rules (entry, stop loss, take profit, filters)..."></textarea>
         </div>
@@ -47,17 +88,23 @@
     <!-- STEP 2: Strategy Card + Ambiguities + Params + Pine v6 -->
     <section class="card">
       <div class="step-hdr">
-        <div class="step-title"><span class="step-num">2</span> <span id="stratNameTitle">Strategy Rules &amp; Execution Parameters</span></div>
+        <div class="step-title"><span class="step-num">2</span><span id="stratNameTitle">Strategy Rules &amp; Execution Parameters</span></div>
         <div class="row">
-          <button id="togglePineBtn" class="btn btn-slate btn-sm" type="button">📋 Pine Script v6</button>
-          <button id="runBtn" class="btn btn-green" type="button">▶ Run Live Backtest</button>
+          <button id="togglePineBtn" class="btn btn-slate btn-sm" type="button">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+            Pine Script v6
+          </button>
+          <button id="runBtn" class="btn btn-green" type="button">
+            <svg viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+            Run Live Backtest
+          </button>
         </div>
       </div>
       <div id="stratSummary" class="hint" style="margin-bottom:8px;"></div>
       <div id="rulesReadableBox" class="rules-box hidden"></div>
       <div id="ambiguitiesBox" class="amb-box hidden"></div>
 
-      <div class="grid6" style="margin-top:12px;">
+      <div class="grid6" style="margin-top:16px;">
         <div>
           <label for="slModeSel">SL Mode</label>
           <select id="slModeSel">
@@ -88,7 +135,7 @@
         </div>
       </div>
 
-      <div class="grid4" style="margin-top:10px;">
+      <div class="grid4" style="margin-top:12px;">
         <div>
           <label for="intervalSel">Timeframe</label>
           <select id="intervalSel">
@@ -118,7 +165,7 @@
         </div>
       </div>
 
-      <div id="customDateRow" class="grid2 hidden" style="margin-top:10px;">
+      <div id="customDateRow" class="grid2 hidden" style="margin-top:12px;">
         <div>
           <label for="startDateInp">Start Date (UTC)</label>
           <input id="startDateInp" type="date" value="2020-01-01">
@@ -129,13 +176,13 @@
         </div>
       </div>
 
-      <div class="row" style="margin-top:12px;justify-content:space-between;">
+      <div class="row" style="margin-top:16px;justify-content:space-between;">
         <div class="row">
-          <label style="margin:0;text-transform:none;font-size:12px;color:var(--text);">
-            <input id="batchModeCb" type="checkbox" checked style="width:auto;accent-color:#f59e0b;margin-right:5px;">
-            Multi-Asset Batch (<b>PAXG Gold, BTC, ETH, SOL</b>)
+          <label style="margin:0;font-size:12.5px;color:var(--text);font-weight:500;display:inline-flex;align-items:center;gap:6px;cursor:pointer;">
+            <input id="batchModeCb" type="checkbox" checked style="width:auto;accent-color:var(--accent);">
+            Multi-Asset Batch (<b style="color:var(--strong);">PAXG Gold, BTC, ETH, SOL</b>)
           </label>
-          <select id="singleSymSel" class="hidden" style="width:160px;padding:5px 8px;font-size:12px;">
+          <select id="singleSymSel" class="hidden" style="width:165px;padding:6px 10px;font-size:12px;">
             <option value="PAXGUSDT">PAXG / Gold</option>
             <option value="BTCUSDT">BTC / Bitcoin</option>
             <option value="ETHUSDT">ETH / Ethereum</option>
@@ -145,20 +192,26 @@
         </div>
         <div class="row">
           <input id="csvFileInp" type="file" accept=".csv,text/csv" class="hidden">
-          <button id="uploadCsvBtn" class="btn btn-slate btn-sm" type="button">📂 Upload Own OHLCV CSV (Gold / FX / NAS100)</button>
+          <button id="uploadCsvBtn" class="btn btn-slate btn-sm" type="button">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+            Upload OHLCV CSV (Gold / FX / MT5)
+          </button>
         </div>
       </div>
 
-      <div id="pineWrap" class="hidden" style="margin-top:12px;">
-        <div class="row" style="justify-content:space-between;">
-          <span class="hint">Zero-Lookahead TradingView Pine Script v6 (<code>barstate.isconfirmed</code> + real commission/slippage):</span>
-          <button id="copyPineBtn" class="btn btn-amber btn-xs" type="button">📋 Copy Pine v6</button>
+      <div id="pineWrap" class="hidden">
+        <div class="pine-shell">
+          <div class="pine-bar">
+            <div class="mac-dots"><i></i><i></i><i></i><span style="margin-left:8px;font-size:11px;color:#a1a1a6;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;">strategy.pine · v6 Zero-Lookahead</span></div>
+            <button id="copyPineBtn" class="btn btn-primary btn-xs" type="button">Copy Pine v6</button>
+          </div>
+          <pre id="pineCode" class="pine-code"></pre>
         </div>
-        <pre id="pineCode" class="pine-code"></pre>
       </div>
+
       <div id="btProgressWrap" class="prog-wrap hidden">
         <div class="prog-track"><div id="btProgressBar" class="prog-fill"></div></div>
-        <div id="btProgressText" class="hint" style="margin-top:4px;font-size:11px;"></div>
+        <div id="btProgressText" class="hint" style="margin-top:5px;font-size:11.5px;"></div>
       </div>
       <div id="btStatus" class="status-msg"></div>
     </section>
@@ -166,53 +219,56 @@
     <!-- STEP 3: Empirical Results & Audit Ledger -->
     <section id="resultsSection" class="card hidden">
       <div class="step-hdr">
-        <div class="step-title"><span class="step-num">3</span> Empirical Backtest &amp; Falsification Report</div>
+        <div class="step-title"><span class="step-num">3</span>Empirical Backtest &amp; Falsification Report</div>
         <div class="row">
-          <button id="exportXlsxBtn" class="btn btn-amber btn-sm" type="button">📊 Export Excel (.xlsx)</button>
-          <button id="exportCsvBtn" class="btn btn-slate btn-sm" type="button">⬇ CSV</button>
+          <button id="exportXlsxBtn" class="btn btn-primary btn-sm" type="button">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            Export Excel (.xlsx)
+          </button>
+          <button id="exportCsvBtn" class="btn btn-slate btn-sm" type="button">CSV</button>
         </div>
       </div>
 
       <div class="iron-bar">
-        <span>🛡️ <b>Iron-Law Engine:</b> Strict <code>t+1</code> Open Fill · <b>0</b> Same-Bar Exits · Pessimistic SL-First · Closed Candles Only</span>
-        <span id="dataSourceTag">Live Binance Public API</span>
+        <span><b>Integrity Verified:</b> Strict <code>t+1</code> Open Fill · <b>0</b> Same-Bar Exits · Pessimistic SL-First · Closed Candles Only</span>
+        <span id="dataSourceTag" style="font-weight:600;">Live Binance Public API</span>
       </div>
 
       <div id="verdictBanner" class="verdict-banner"></div>
 
-      <div id="kpiGrid" class="grid4" style="margin-bottom:14px;"></div>
+      <div id="kpiGrid" class="grid4" style="margin-bottom:16px;"></div>
 
-      <div class="card" style="background:var(--bg-card);margin-bottom:14px;">
-        <div class="row" style="justify-content:space-between;margin-bottom:8px;">
-          <label style="margin:0;">Multi-Asset Cross-Verification Matrix</label>
-          <span id="matrixHint" class="hint" style="font-size:11px;">Click any unlocked row to inspect its curve &amp; trades.</span>
+      <div class="subcard" style="margin-bottom:16px;">
+        <div class="row" style="justify-content:space-between;margin-bottom:10px;">
+          <label style="margin:0;color:var(--strong);font-size:12px;">Multi-Asset Cross-Verification Matrix</label>
+          <span id="matrixHint" class="hint" style="font-size:11.5px;">Click any row to inspect its curve &amp; ledger.</span>
         </div>
         <div class="table-wrap">
           <table id="matrixTable"></table>
         </div>
       </div>
 
-      <div class="grid2" style="margin-bottom:14px;">
-        <div class="card" style="background:var(--bg-card);margin:0;">
-          <label id="eqTitle">Equity Curve</label>
+      <div class="grid2" style="margin-bottom:16px;">
+        <div class="subcard">
+          <label id="eqTitle" style="color:var(--strong);font-size:12px;margin-bottom:10px;">Equity Curve</label>
           <div id="eqSvgWrap"></div>
         </div>
-        <div class="card" style="background:var(--bg-card);margin:0;">
-          <label>Prop Firm &amp; Monte Carlo Stress Test</label>
-          <div id="propMcWrap" style="font-size:12.5px;line-height:1.7;"></div>
+        <div class="subcard">
+          <label style="color:var(--strong);font-size:12px;margin-bottom:8px;">Prop Firm &amp; Bootstrap Monte Carlo</label>
+          <div id="propMcWrap"></div>
         </div>
       </div>
 
-      <div class="card" style="background:var(--bg-card);margin-bottom:14px;">
-        <label>Session Breakdown (UTC)</label>
+      <div class="subcard" style="margin-bottom:16px;">
+        <label style="color:var(--strong);font-size:12px;margin-bottom:10px;">Session Breakdown (UTC)</label>
         <div class="table-wrap"><table id="sessionTable"></table></div>
       </div>
 
-      <div class="card" style="background:var(--bg-card);margin:0;">
-        <div class="row" style="justify-content:space-between;margin-bottom:8px;">
-          <label style="margin:0;">Trade-by-Trade Audit Ledger (First 60 rows shown — Excel/CSV exports all)</label>
+      <div class="subcard">
+        <div class="row" style="justify-content:space-between;margin-bottom:10px;">
+          <label style="margin:0;color:var(--strong);font-size:12px;">Trade-by-Trade Audit Ledger (First 60 rows shown — Excel/CSV exports all)</label>
         </div>
-        <div class="table-wrap" style="max-height:360px;overflow-y:auto;">
+        <div class="table-wrap" style="max-height:380px;overflow-y:auto;">
           <table id="ledgerTable"></table>
         </div>
       </div>
@@ -223,16 +279,16 @@
       &nbsp;·&nbsp; <a href="../yt-validator-companion.html">YouTube Companion Privacy</a>
       &nbsp;·&nbsp; <a href="../tv-sniper-journal-guide.html">TV Sniper Journal</a>
     </footer>
-  </div>
+  </main>
 
   <!-- BYOK AI Key Modal -->
   <div id="aiModal" class="modal-bg">
     <div class="modal">
       <div class="row" style="justify-content:space-between;">
-        <h3>🔑 BYOK AI Settings (Local Only)</h3>
-        <button id="closeAiModal" class="btn btn-slate btn-xs" type="button">×</button>
+        <h3>BYOK AI Settings (Local Only)</h3>
+        <button id="closeAiModal" class="btn btn-slate btn-xs" type="button">Close</button>
       </div>
-      <div class="hint">Your API key stays strictly inside this browser's <code>localStorage</code> and goes directly to your chosen provider. Google Gemini (free tier) supports direct public YouTube URLs!</div>
+      <div class="hint">Your API key stays strictly inside this browser's <code class="inline-code">localStorage</code> and connects directly to your chosen provider. Google Gemini (free tier) supports direct public YouTube URLs.</div>
       <div>
         <label for="aiProvSel">AI Provider</label>
         <select id="aiProvSel"></select>
@@ -246,8 +302,8 @@
         <input id="aiKeyInp" type="password" placeholder="AIzaSy...">
       </div>
       <div id="aiDocsHint" class="hint"></div>
-      <div class="row">
-        <button id="saveAiBtn" class="btn btn-amber" style="flex:1;" type="button">Save Key Locally</button>
+      <div class="row" style="margin-top:4px;">
+        <button id="saveAiBtn" class="btn btn-primary" style="flex:1;" type="button">Save Key Locally</button>
         <button id="clearAiBtn" class="btn btn-slate" type="button">Clear</button>
       </div>
     </div>
@@ -257,32 +313,32 @@
   <div id="proModal" class="modal-bg">
     <div class="modal">
       <div class="row" style="justify-content:space-between;">
-        <h3>💎 YT Strategy Validator Pro ($19 Lifetime)</h3>
-        <button id="closeProModal" class="btn btn-slate btn-xs" type="button">×</button>
+        <h3>YT Strategy Validator Pro — $19</h3>
+        <button id="closeProModal" class="btn btn-slate btn-xs" type="button">Close</button>
       </div>
-      <div class="hint" style="line-height:1.55;">
-        • <b>Free Forever:</b> Single-asset real-candle backtest, custom OHLCV CSV upload, Pine Script v6 generator, 200-run Monte Carlo &amp; CSV ledger.<br>
-        • <b>Pro ($19 one-time):</b> Full 5-asset batch matrix, 1,000-run Monte Carlo precision, and native 2-sheet Excel (<code>.xlsx</code>) audit workbook.
+      <div class="hint" style="line-height:1.6;">
+        • <b style="color:var(--strong);">Free Forever:</b> Single-asset real-candle backtest, custom OHLCV / MT5 CSV upload, Pine Script v6 generator, Monte Carlo &amp; CSV ledger.<br>
+        • <b style="color:var(--strong);">Pro ($19 one-time):</b> Full multi-asset batch matrix, 1,000-run Monte Carlo precision, and native 2-sheet Excel (<code class="inline-code">.xlsx</code>) audit workbook.
       </div>
-      <div class="amb-box" style="margin:0;">Gumroad checkout link coming soon — while in MVP beta, single-asset + CSV backtests and presets are open to test!</div>
+      <div class="amb-box" style="margin:0;">Gumroad checkout link coming soon — while in beta, presets, CSV uploads, and full 2020–2026 ranges are open to test.</div>
       <div class="row">
-        <button id="closeProModal2" class="btn btn-amber" style="flex:1;" type="button">Got it</button>
+        <button id="closeProModal2" class="btn btn-primary" style="flex:1;" type="button">Done</button>
       </div>
     </div>
   </div>
 
   <!-- Bilingual Guide Modal (MT5 / 2020-2026 / Accuracy Check) -->
   <div id="guideModal" class="modal-bg">
-    <div class="modal" style="max-width:640px;max-height:86vh;overflow-y:auto;">
+    <div class="modal" style="max-width:660px;max-height:86vh;overflow-y:auto;">
       <div class="row" style="justify-content:space-between;">
-        <h3>📖 Data Guide: 2020–2026 &amp; Tickmill MT5 CSV</h3>
-        <button id="closeGuideModal" class="btn btn-slate btn-xs" type="button">×</button>
+        <h3>Data Guide: 2020–2026 &amp; Tickmill MT5 CSV</h3>
+        <button id="closeGuideModal" class="btn btn-slate btn-xs" type="button">Close</button>
       </div>
       <div class="guide-block">
         <h4>Path A · Binance Public History (2020–2026, Zero Key) / 路径 A：一键拉取 2020–2026 历史 K 线</h4>
         <ol>
           <li>Choose <b>History Range → 2020 – 2026 (Full 6Y+)</b> or <b>Custom Dates</b>.</li>
-          <li>Click <b>▶ Run Live Backtest</b> — pulls closed bars from <code>data-api.binance.vision</code> with live pagination progress.</li>
+          <li>Click <b>Run Live Backtest</b> — pulls closed bars from <code>data-api.binance.vision</code> with live pagination progress.</li>
           <li><i>Tip:</i> <code>4h</code> (6Y ≈ 15k bars) takes ~4s; <code>1h</code> (6Y ≈ 52–60k bars) takes ~15s. <code>15m</code> 6Y exceeds 65k bars, so test 1–2 years at a time.</li>
         </ol>
       </div>
@@ -291,12 +347,12 @@
         <ol>
           <li>Open Tickmill MT5 → press <code>Ctrl + U</code> (Symbols) → open the <b>Bars</b> tab.</li>
           <li>Select symbol (e.g. <code>XAUUSD</code>), timeframe (e.g. <code>H1</code> / <code>M15</code>), dates <code>2020.01.01</code> to <code>2026.12.31</code> → click <b>Request</b> → <b>Export Bars</b> (saves <code>.csv</code>).</li>
-          <li>Click <b>📂 Upload Own OHLCV CSV</b> here and pick that file. Native MT5 format (<code>&lt;DATE&gt;</code> + <code>&lt;TIME&gt;</code>, Tab-separated, dotted dates, <code>&lt;SPREAD&gt;</code>) is auto-detected!</li>
+          <li>Click <b>Upload OHLCV CSV</b> here and pick that file. Native MT5 format (<code>&lt;DATE&gt;</code> + <code>&lt;TIME&gt;</code>, Tab-separated, dotted dates, <code>&lt;SPREAD&gt;</code>) is auto-detected.</li>
         </ol>
       </div>
       <div class="guide-block">
         <h4>Path C · TradingView Broker Deep Backtesting / 备用路径：TradingView 券商深测</h4>
-        <p class="hint" style="margin:0;">Click <b>📋 Pine Script v6</b> → <b>Copy Pine v6</b> → paste into TradingView Pine Editor on <code>TICKMILL:XAUUSD</code> or <code>BINANCE:BTCUSDT</code>. It includes exact <code>1%</code> risk sizing, <code>BE Lock</code>, and <code>barstate.isconfirmed</code>. Export Strategy Tester CSV into <b>TV Sniper Journal v1.5 → Audit</b> tab for Monte Carlo.</p>
+        <p class="hint" style="margin:0;">Click <b>Pine Script v6</b> → <b>Copy Pine v6</b> → paste into TradingView Pine Editor on <code>TICKMILL:XAUUSD</code> or <code>BINANCE:BTCUSDT</code>. It includes exact <code>1%</code> risk sizing, <code>BE Lock</code>, and <code>barstate.isconfirmed</code>. Export Strategy Tester CSV into <b>TV Sniper Journal v1.5 → Audit</b> tab for Monte Carlo.</p>
       </div>
       <div class="guide-block">
         <h4>How to Verify Accuracy (4-Step Spot Check) / 4 步核验回测真假</h4>
@@ -308,15 +364,15 @@
         </ol>
       </div>
       <div class="row">
-        <button id="closeGuideModal2" class="btn btn-amber" style="flex:1;" type="button">Got it / 明白了</button>
+        <button id="closeGuideModal2" class="btn btn-primary" style="flex:1;" type="button">Got it / 明白了</button>
       </div>
     </div>
   </div>
 
-  <script src="candle_data.js?v=1.1.0"></script>
-  <script src="backtest_engine.js?v=1.1.0"></script>
-  <script src="ai_extractor.js?v=1.1.1"></script>
-  <script src="xlsx_ledger.js?v=1.1.0"></script>
-  <script src="app.js?v=1.1.0"></script>
+  <script src="candle_data.js?v=1.2.0"></script>
+  <script src="backtest_engine.js?v=1.2.0"></script>
+  <script src="ai_extractor.js?v=1.2.0"></script>
+  <script src="xlsx_ledger.js?v=1.2.0"></script>
+  <script src="app.js?v=1.2.0"></script>
 </body>
 </html>

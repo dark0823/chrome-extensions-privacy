@@ -370,7 +370,7 @@
     const nRuns = Math.max(50, Math.min(2000, Math.round(Number(runs) || 200)));
     if (!trades.length) {
       return {
-        method: "bootstrap", runs: nRuns, passRatePct: 0, ruinRatePct: 0,
+        method: "bootstrap", runs: nRuns, passRatePct: 0, ruinRatePct: 0, openRatePct: 0,
         p5FinalPnl: 0, medianFinalPnl: 0, p95FinalPnl: 0,
         medianMaxDdPct: 0, p95MaxDdPct: 0, p95MaxLossStreak: 0
       };
@@ -387,24 +387,26 @@
     let passCount = 0;
     let ruinCount = 0;
 
-    // BOOTSTRAP resampling WITH replacement so P5 / Median / P95 capture true return variance
+    // BOOTSTRAP resampling WITH replacement & Prop Firm first-hit rule (Pass% + Ruin% <= 100%)
     for (let r = 0; r < nRuns; r += 1) {
       let eq = bal; let peak = bal; let maxDd = 0;
       let curL = 0; let maxL = 0;
-      let passed = false; let ruined = false;
+      let outcome = "OPEN";
       for (let i = 0; i < len; i += 1) {
         const p = buf[Math.floor(rng() * len)];
         eq += p;
         if (eq > peak) peak = eq;
         const dd = peak - eq;
         if (dd > maxDd) maxDd = dd;
-        if (!ruined && dd >= maxDdLim) ruined = true;
-        if (!passed && !ruined && eq - bal >= targetDol) passed = true;
+        if (outcome === "OPEN") {
+          if (dd >= maxDdLim) outcome = "RUIN";
+          else if (eq - bal >= targetDol) outcome = "PASS";
+        }
         if (p < 0) { curL += 1; if (curL > maxL) maxL = curL; }
         else if (p > 0) curL = 0;
       }
-      if (passed) passCount += 1;
-      if (ruined) ruinCount += 1;
+      if (outcome === "PASS") passCount += 1;
+      else if (outcome === "RUIN") ruinCount += 1;
       finals.push(eq - bal);
       maxDds.push((maxDd / bal) * 100);
       streaks.push(maxL);
@@ -413,11 +415,15 @@
     maxDds.sort((a, b) => a - b);
     streaks.sort((a, b) => a - b);
     const pct = (arr, q) => arr[Math.min(arr.length - 1, Math.floor((q / 100) * arr.length))];
+    const passRatePct = Number(((passCount / nRuns) * 100).toFixed(1));
+    const ruinRatePct = Number(((ruinCount / nRuns) * 100).toFixed(1));
+    const openRatePct = Math.max(0, Number((100 - passRatePct - ruinRatePct).toFixed(1)));
     return {
       method: "bootstrap",
       runs: nRuns,
-      passRatePct: Number(((passCount / nRuns) * 100).toFixed(1)),
-      ruinRatePct: Number(((ruinCount / nRuns) * 100).toFixed(1)),
+      passRatePct,
+      ruinRatePct,
+      openRatePct,
       p5FinalPnl: Number(pct(finals, 5).toFixed(2)),
       medianFinalPnl: Number(pct(finals, 50).toFixed(2)),
       p95FinalPnl: Number(pct(finals, 95).toFixed(2)),
