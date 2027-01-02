@@ -5,6 +5,10 @@
   const THEME_KEY = "qpdf_theme";
   const AI_KEY = "qpdf_byok_ai";
   const VAULT_KEY = "qpdf_sig_vault";
+  const LICENSE_KEY = "qpdf_pro_license";
+  const GUMROAD_PRODUCT_ID = "jhdp7m4OKWzRNOWAqf0ytg==";
+  const FREE_MAX_FILES = 3;
+  const FREE_MAX_VAULT = 1;
 
   const state = {
     files: new Map(),      // fileId -> { id, name, bytes, pdfDoc, numPages }
@@ -20,12 +24,17 @@
     readerPage: 1,
     readerMode: "light",
     lastAiCsv: "",
-    aiConfig: { provider: "gemini", model: "gemini-3.5-flash-lite", apiKey: "" }
+    aiConfig: { provider: "gemini", model: "gemini-3.5-flash-lite", apiKey: "" },
+    license: { isPro: false, key: "", email: "", uses: 0, verifiedAt: 0 }
   };
 
   try {
     const savedAi = JSON.parse(localStorage.getItem(AI_KEY) || "null");
     if (savedAi && typeof savedAi === "object") state.aiConfig = { ...state.aiConfig, ...savedAi };
+  } catch (_e) {}
+  try {
+    const savedLic = JSON.parse(localStorage.getItem(LICENSE_KEY) || "null");
+    if (savedLic && savedLic.isPro && savedLic.key) state.license = { ...state.license, ...savedLic };
   } catch (_e) {}
 
   const $ = (id) => document.getElementById(id);
@@ -84,7 +93,96 @@
     }
   }
 
+  function isPro() {
+    return Boolean(state.license && state.license.isPro && state.license.key);
+  }
+
+  function maskKey(k) {
+    const s = String(k || "");
+    if (s.length <= 8) return "••••";
+    return `${s.slice(0, 4)}••••${s.slice(-4)}`;
+  }
+
+  function syncProUI() {
+    const pro = isPro();
+    const btn = $("proBtn");
+    if (btn) {
+      btn.textContent = pro ? "PRO" : "Pro · $14.90";
+      btn.className = pro ? "badge badge-pro" : "badge badge-free";
+    }
+    const freeBox = $("proFreeBox");
+    const activeBox = $("proActiveBox");
+    if (freeBox) freeBox.classList.toggle("hidden", pro);
+    if (activeBox) activeBox.classList.toggle("hidden", !pro);
+    if (pro) {
+      if ($("proEmailLabel")) $("proEmailLabel").textContent = state.license.email || "";
+      if ($("proKeyMask")) $("proKeyMask").textContent = `Key: ${maskKey(state.license.key)}`;
+    }
+    document.querySelectorAll(".pro-tag").forEach((el) => {
+      el.classList.toggle("hidden", pro);
+    });
+  }
+
+  function requirePro(featureName) {
+    if (isPro()) return true;
+    setStatus("proStatus", `${featureName} is a Pro feature. Unlock lifetime access for $14.90 (one-time).`, "err");
+    $("proModal").classList.add("show");
+    return false;
+  }
+
+  async function verifyGumroadLicense(rawKey, incrementUses = true) {
+    const key = String(rawKey || "").trim();
+    if (!key) {
+      return { ok: false, error: "Please enter a Gumroad license key first." };
+    }
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), 25000);
+    try {
+      const body = new URLSearchParams({
+        product_id: GUMROAD_PRODUCT_ID,
+        license_key: key,
+        increment_uses_count: incrementUses ? "true" : "false"
+      });
+      const resp = await fetch("https://api.gumroad.com/v2/licenses/verify", {
+        method: "POST",
+        headers: { "Content-Type": "application/x-www-form-urlencoded" },
+        body: body.toString(),
+        signal: ctrl.signal
+      });
+      const json = await resp.json().catch(() => null);
+      if (!json || json.success !== true) {
+        return { ok: false, error: (json && json.message) || `Invalid license key (${resp.status}).` };
+      }
+      const purchase = json.purchase || {};
+      if (purchase.refunded || purchase.chargebacked || purchase.disputed) {
+        return { ok: false, error: "This license key has been refunded, disputed, or revoked." };
+      }
+      const lic = {
+        isPro: true,
+        key,
+        email: purchase.email || "",
+        uses: json.uses || 1,
+        verifiedAt: Date.now()
+      };
+      state.license = lic;
+      try { localStorage.setItem(LICENSE_KEY, JSON.stringify(lic)); } catch (_e) {}
+      syncProUI();
+      return { ok: true, license: lic };
+    } catch (err) {
+      const msg = err && err.name === "AbortError"
+        ? "License verification timed out after 25s. Please check your connection and try again."
+        : `Network error verifying license: ${err && err.message ? err.message : String(err)}`;
+      return { ok: false, error: msg };
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+
   async function addPdfBytes(name, uint8Bytes) {
+    if (!isPro() && state.files.size >= FREE_MAX_FILES) {
+      requirePro("Merging more than 3 PDFs at once");
+      throw new Error(`Free plan supports up to ${FREE_MAX_FILES} PDFs at once. Upgrade to Pro ($14.90 one-time) for unlimited batch merges.`);
+    }
     const loaded = await core.loadPdfDocument(uint8Bytes);
     const id = `f_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
     state.files.set(id, { id, name, bytes: loaded.bytes, pdfDoc: loaded.pdfDoc, numPages: loaded.numPages });
@@ -436,8 +534,13 @@
   });
   $("saveSigVaultBtn").addEventListener("click", () => {
     if (!sigHasInk) { setStatus("signStatus", "Draw something on the signature pad first.", "err"); return; }
+    const existing = loadVault();
+    if (!isPro() && existing.length >= FREE_MAX_VAULT) {
+      requirePro("Unlimited Signature & Stamp Vault");
+      return;
+    }
     const url = sigPad.toDataURL("image/png");
-    const list = [url, ...loadVault()];
+    const list = [url, ...existing];
     saveVault(list);
     state.activeVaultSig = url;
     state.signTool = "sig";
@@ -450,10 +553,16 @@
   $("uploadSigInp").addEventListener("change", () => {
     const f = $("uploadSigInp").files && $("uploadSigInp").files[0];
     if (!f) return;
+    const existing = loadVault();
+    if (!isPro() && existing.length >= FREE_MAX_VAULT) {
+      $("uploadSigInp").value = "";
+      requirePro("Unlimited Signature & Stamp Vault");
+      return;
+    }
     const reader = new FileReader();
     reader.onload = () => {
       const url = String(reader.result || "");
-      saveVault([url, ...loadVault()]);
+      saveVault([url, ...existing]);
       state.activeVaultSig = url;
       renderVault();
       setStatus("signStatus", "Uploaded signature/stamp to local vault.", "ok");
@@ -524,19 +633,30 @@
   $("exportRedactBtn").addEventListener("click", async () => {
     const pf = getPrimaryFile();
     if (!pf) { setStatus("redactStatus", "Load a PDF first.", "err"); return; }
-    setStatus("redactStatus", "Permanently rasterizing redacted pages locally...", "");
+    const hasRedactionBoxes = Object.values(state.redactBoxes).some((arr) => Array.isArray(arr) && arr.length > 0);
+    if (hasRedactionBoxes && !requirePro("True Permanent Redaction Export")) {
+      return;
+    }
+    setStatus("redactStatus", hasRedactionBoxes ? "Permanently rasterizing redacted pages locally..." : "Applying watermark locally...", "");
     const wmCfg = {
       text: $("wmTextInp").value.trim(),
       opacity: Number($("wmOpacityInp").value) || 0.16,
       size: Number($("wmSizeInp").value) || 48
     };
     const bytes = await core.buildRedactedAndWatermarkedPdf(pf.pdfDoc, pf.bytes, state.redactBoxes, wmCfg);
-    core.downloadBytes(bytes, `redacted_${pf.name}`);
-    setStatus("redactStatus", `Exported permanently redacted PDF (${core.formatBytes(bytes.byteLength)}) — text layer destroyed on redacted pages.`, "ok");
+    core.downloadBytes(bytes, `${hasRedactionBoxes ? "redacted" : "watermarked"}_${pf.name}`);
+    setStatus(
+      "redactStatus",
+      hasRedactionBoxes
+        ? `Exported permanently redacted PDF (${core.formatBytes(bytes.byteLength)}) — text layer destroyed on redacted pages.`
+        : `Exported watermarked PDF (${core.formatBytes(bytes.byteLength)}) locally.`,
+      "ok"
+    );
   });
 
   // Compress & Convert
   $("compressPdfBtn").addEventListener("click", async () => {
+    if (!requirePro("Local PDF Compression")) return;
     const pf = getPrimaryFile();
     if (!pf) { setStatus("compStatus", "Load a PDF first.", "err"); return; }
     const [qStr, sStr] = $("compPresetSel").value.split("|");
@@ -603,6 +723,7 @@
 
   // AI Studio (Opt-in BYOK)
   async function execAi(task) {
+    if (!requirePro("BYOK AI Studio")) return;
     const pf = getPrimaryFile();
     if (!pf) { setStatus("aiStatus", "Load a PDF first.", "err"); return; }
     if (!state.aiConfig.apiKey) { $("aiModal").classList.add("show"); setStatus("aiStatus", "Add your BYOK AI API Key first.", "err"); return; }
@@ -671,11 +792,55 @@
     $("aiModal").classList.remove("show");
   });
 
-  $("proBtn").addEventListener("click", () => $("proModal").classList.add("show"));
+  $("proBtn").addEventListener("click", () => {
+    setStatus("proStatus", "", "");
+    syncProUI();
+    $("proModal").classList.add("show");
+  });
   $("closeProModal").addEventListener("click", () => $("proModal").classList.remove("show"));
-  $("closeProModal2").addEventListener("click", () => $("proModal").classList.remove("show"));
+  $("unlockProBtn").addEventListener("click", async () => {
+    const btn = $("unlockProBtn");
+    const rawKey = $("proKeyInp").value.trim();
+    btn.disabled = true;
+    btn.textContent = "Verifying...";
+    setStatus("proStatus", "Checking license key with Gumroad...", "");
+    try {
+      const res = await verifyGumroadLicense(rawKey, true);
+      if (res.ok) {
+        $("proKeyInp").value = "";
+        setStatus("proStatus", "QuietPDF Studio Pro unlocked permanently! Thank you for your support.", "ok");
+      } else {
+        setStatus("proStatus", res.error || "License verification failed.", "err");
+      }
+    } finally {
+      btn.disabled = false;
+      btn.textContent = "Unlock Pro";
+    }
+  });
+  $("reverifyProBtn").addEventListener("click", async () => {
+    const btn = $("reverifyProBtn");
+    btn.disabled = true;
+    setStatus("proStatus", "Re-verifying license key...", "");
+    try {
+      const res = await verifyGumroadLicense(state.license.key, false);
+      if (res.ok) {
+        setStatus("proStatus", "License key verified and active ✓", "ok");
+      } else {
+        setStatus("proStatus", res.error || "License could not be verified.", "err");
+      }
+    } finally {
+      btn.disabled = false;
+    }
+  });
+  $("resetProBtn").addEventListener("click", () => {
+    state.license = { isPro: false, key: "", email: "", uses: 0, verifiedAt: 0 };
+    try { localStorage.removeItem(LICENSE_KEY); } catch (_e) {}
+    syncProUI();
+    setStatus("proStatus", "License cleared on this browser. Switched back to Free mode.", "");
+  });
 
   // Init
   syncThemeBtn();
+  syncProUI();
   renderVault();
 })();

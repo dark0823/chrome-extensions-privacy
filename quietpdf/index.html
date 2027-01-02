@@ -13,7 +13,7 @@
       } catch (e) {}
     })();
   </script>
-  <link rel="stylesheet" href="styles.css?v=1.0.0">
+  <link rel="stylesheet" href="styles.css?v=1.0.1">
 </head>
 <body>
   <header class="topbar">
@@ -34,7 +34,7 @@
         </svg>
         <div class="brand-name">
           <span>QuietPDF Studio</span>
-          <span class="ver-pill">v1.0.0</span>
+          <span class="ver-pill">v1.0.1</span>
         </div>
         <span class="offline-pill hide-sm"><span class="dot"></span>Offline Ready · 0 Bytes Uploaded</span>
       </div>
@@ -182,7 +182,7 @@
           <button id="redactPrevBtn" class="btn btn-slate btn-xs" type="button">← Prev</button>
           <span id="redactPageLabel" class="hint" style="font-weight:600;">Page 1 / 1</span>
           <button id="redactNextBtn" class="btn btn-slate btn-xs" type="button">Next →</button>
-          <button id="exportRedactBtn" class="btn btn-dark btn-sm" type="button">Export Redacted PDF</button>
+          <button id="exportRedactBtn" class="btn btn-dark btn-sm" type="button">Export Redacted PDF <span class="pro-tag" style="background:rgba(255,255,255,0.18);color:inherit;">PRO</span></button>
         </div>
       </div>
       <div id="redactEmpty" class="empty-state">Load a PDF first to permanently blackout sensitive information or apply diagonal watermarks.</div>
@@ -227,7 +227,7 @@
     <section id="panel-compress" class="card panel">
       <div class="grid3">
         <div class="subcard" style="display:flex;flex-direction:column;gap:10px;">
-          <div style="font-size:14px;font-weight:600;color:var(--strong);">Compress PDF Locally</div>
+          <div style="font-size:14px;font-weight:600;color:var(--strong);">Compress PDF Locally <span class="pro-tag">PRO</span></div>
           <div class="hint">Re-encodes pages locally in your browser. Ideal for email limits and portal uploads.</div>
           <div>
             <label for="compPresetSel">Compression Level</label>
@@ -301,7 +301,7 @@
     <!-- 6. AI STUDIO (OPT-IN BYOK) -->
     <section id="panel-ai" class="card panel">
       <div class="notice" style="margin-bottom:14px;">
-        <b>Zero Automatic Pop-Ups:</b> Nothing leaves your browser unless you explicitly click an AI button below. Uses your own free or paid API key stored strictly in <code style="font-family:ui-monospace,monospace;">localStorage</code>.
+        <b>Zero Automatic Pop-Ups <span class="pro-tag">PRO</span>:</b> Nothing leaves your browser unless you explicitly click an AI button below. Uses your own free or paid API key stored strictly in <code style="font-family:ui-monospace,monospace;">localStorage</code>.
       </div>
       <div class="grid2" style="margin-bottom:12px;">
         <div>
@@ -377,18 +377,42 @@
         <button id="closeProModal" class="btn btn-slate btn-xs" type="button">Close</button>
       </div>
       <div class="hint" style="line-height:1.6;">
-        • <b style="color:var(--strong);">Free Forever:</b> Merge up to 3 PDFs, reorder/rotate/split, fill &amp; sign, image ↔ PDF, and Quiet Reader (Light / Dark / Sepia). Zero ads, zero accounts.<br>
-        • <b style="color:var(--strong);">Pro ($14.90 one-time · NO subscription):</b> Unlimited batch merges, True Permanent Redaction, local signature &amp; stamp vault, strong compression, and BYOK AI Studio (summary, Q&amp;A, translate, invoice CSV).
+        • <b style="color:var(--strong);">Free Forever:</b> Merge up to 3 PDFs, reorder/rotate/split, fill &amp; sign (1 saved signature), watermark export, image ↔ PDF, and Quiet Reader (Light / Dark / Sepia). Zero ads, zero accounts.<br>
+        • <b style="color:var(--strong);">Pro ($14.90 one-time · NO subscription):</b> Unlimited batch merges (&gt;3 PDFs), True Permanent Redaction export, unlimited Signature &amp; Stamp Vault, local PDF compression, and opt-in BYOK AI Studio.
       </div>
-      <div class="notice-warn">No 7-day trial traps. No recurring charges. Gumroad license checkout coming soon — all features are currently unlocked in v1.0.0 beta so you can test everything offline.</div>
-      <button id="closeProModal2" class="btn btn-primary" type="button">Got it</button>
+
+      <div id="proFreeBox" style="display:flex;flex-direction:column;gap:10px;">
+        <a id="buyProLink" class="btn btn-green" href="https://dark0823.gumroad.com/l/quietpdf-studio-pro" target="_blank" rel="noopener">Get Pro Lifetime — $14.90 Early Bird ↗</a>
+        <div>
+          <label for="proKeyInp">Already bought? Paste your Gumroad License Key</label>
+          <input id="proKeyInp" type="text" placeholder="XXXXXXXX-XXXXXXXX-XXXXXXXX-XXXXXXXX" autocomplete="off" spellcheck="false">
+        </div>
+        <button id="unlockProBtn" class="btn btn-primary" type="button">Unlock Pro</button>
+      </div>
+
+      <div id="proActiveBox" class="subcard hidden" style="display:flex;flex-direction:column;gap:10px;">
+        <div class="row" style="justify-content:space-between;">
+          <span class="badge badge-green">PRO Active · Lifetime</span>
+          <span id="proEmailLabel" class="hint" style="font-weight:500;"></span>
+        </div>
+        <div id="proKeyMask" class="hint" style="font-family:ui-monospace,monospace;"></div>
+        <div class="row">
+          <button id="reverifyProBtn" class="btn btn-slate btn-sm" style="flex:1;" type="button">Re-verify Key</button>
+          <button id="resetProBtn" class="btn btn-danger btn-sm" type="button">Reset</button>
+        </div>
+      </div>
+
+      <div id="proStatus" class="status-msg" style="margin-top:0;"></div>
+      <div class="hint" style="font-size:10.5px;text-align:center;">
+        No 7-day trial traps · One-time Gumroad checkout · Verified locally against <code>api.gumroad.com</code> only when you click Unlock or Re-verify.
+      </div>
     </div>
   </div>
 
   <script src="./vendor/pdf-lib.min.js"></script>
   <script src="./vendor/pdf.min.js"></script>
-  <script src="./pdf_core.js?v=1.0.0"></script>
-  <script src="./ai_bridge.js?v=1.0.0"></script>
-  <script src="./app.js?v=1.0.0"></script>
+  <script src="./pdf_core.js?v=1.0.1"></script>
+  <script src="./ai_bridge.js?v=1.0.1"></script>
+  <script src="./app.js?v=1.0.1"></script>
 </body>
 </html>
