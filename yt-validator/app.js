@@ -73,11 +73,13 @@
     const active = state.results[state.activeResultIdx];
     const startIso = active ? new Date(active.fromTime).toISOString().slice(0, 19) + "Z" : `${$("startDateInp").value || "2020-01-01"}T00:00:00Z`;
     const endIso = active ? new Date(active.toTime).toISOString().slice(0, 19) + "Z" : `${$("endDateInp").value || "2026-12-31"}T23:59:59Z`;
+    const rawSp = $("spreadBpsInp").value;
+    const rawCm = $("commBpsInp").value;
     $("pineCode").textContent = aiApi.generatePineScriptFromConfig(merged, {
       accountSize: Number($("balInp").value) || 5000,
       riskPct: Number($("riskPctInp").value) || 1.0,
-      spreadBps: Number($("spreadBpsInp").value) || 4,
-      commBps: Number($("commBpsInp").value) || 6,
+      spreadBps: rawSp === "" ? 4 : Number(rawSp),
+      commBps: rawCm === "" ? 6 : Number(rawCm),
       useDateFilter: Boolean(active),
       startIso,
       endIso
@@ -278,8 +280,8 @@
         interval,
         accountSize: Number($("balInp").value) || 5000,
         riskPct: Number($("riskPctInp").value) || 1.0,
-        spreadBps: Number($("spreadBpsInp").value) || 4,
-        commBps: Number($("commBpsInp").value) || 6,
+        spreadBps: $("spreadBpsInp").value === "" ? 4 : Number($("spreadBpsInp").value),
+        commBps: $("commBpsInp").value === "" ? 6 : Number($("commBpsInp").value),
         mcRuns: 500
       };
 
