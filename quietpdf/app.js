@@ -458,18 +458,21 @@
         });
       }
 
-      // Drag to move (when Text tool clicks on a Whiteout box, open inline editor ON TOP!)
-      el.addEventListener("pointerdown", (e) => {
-        if (e.target.closest(".ov-bar") || e.target.closest(".ov-resize")) return;
-        if (ov.type === "whiteout" && state.signTool === "text") {
+      // Drag to move (when Text tool clicks on a Whiteout box, let click open inline editor ON TOP!)
+      if (ov.type === "whiteout") {
+        el.addEventListener("click", (e) => {
+          if (state.signTool !== "text") return;
+          if (e.target.closest(".ov-bar") || e.target.closest(".ov-resize")) return;
           e.stopPropagation();
-          e.preventDefault();
           const r = $("signCanvas").getBoundingClientRect();
           const xPct = Math.max(0, Math.min(0.95, (e.clientX - r.left) / r.width));
           const yPct = Math.max(0, Math.min(0.95, (e.clientY - r.top) / r.height));
           openInlineTextEditor(xPct, yPct, null);
-          return;
-        }
+        });
+      }
+      el.addEventListener("pointerdown", (e) => {
+        if (e.target.closest(".ov-bar") || e.target.closest(".ov-resize")) return;
+        if (ov.type === "whiteout" && state.signTool === "text") return;
         e.stopPropagation();
         if (state.selectedOvId !== ov.id) {
           state.selectedOvId = ov.id;
