@@ -1,0 +1,261 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>YT Strategy Validator — Test YouTube Trading Strategies with Real Candles</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="wrap">
+    <nav class="nav">
+      <div class="brand">
+        <div class="logo">🧪</div>
+        <div>
+          <h1>YT Strategy Validator</h1>
+          <span>Zero-Lookahead YouTube Strategy Auditor · Pine v6 · Multi-Asset Backtester</span>
+        </div>
+      </div>
+      <div class="nav-actions">
+        <button id="aiKeyBtn" class="btn btn-slate btn-sm" type="button">🔑 BYOK AI Key</button>
+        <button id="proBtn" class="badge badge-free" type="button">Free · Upgrade Pro ($19)</button>
+        <a class="btn btn-slate btn-sm" href="../index.html">← Extensions</a>
+      </div>
+    </nav>
+
+    <!-- STEP 1: YouTube URL / Transcript / Presets -->
+    <section class="card">
+      <div class="step-hdr">
+        <div class="step-title"><span class="step-num">1</span> Paste a YouTube Trading Video (or Try a Preset)</div>
+        <span class="badge badge-green">100% Client-Side · Zero Server</span>
+      </div>
+      <div class="url-row">
+        <input id="ytUrlInput" type="url" placeholder="https://www.youtube.com/watch?v=...  (Paste any public trading strategy video)">
+        <button id="extractBtn" class="btn btn-amber" type="button">✨ Extract Strategy &amp; Pine v6</button>
+      </div>
+      <div style="margin-top:9px;">
+        <button id="toggleTransBtn" class="btn btn-slate btn-xs" type="button">+ Paste Video Transcript / Strategy Notes (optional — required for non-Gemini models)</button>
+        <div id="transWrap" class="hidden" style="margin-top:8px;">
+          <textarea id="transcriptInput" placeholder="Paste YouTube transcript or describe the strategy rules (entry, stop loss, take profit, filters)..."></textarea>
+        </div>
+      </div>
+      <div class="chips" id="presetChips"></div>
+      <div id="extractStatus" class="status-msg"></div>
+    </section>
+
+    <!-- STEP 2: Strategy Card + Ambiguities + Params + Pine v6 -->
+    <section class="card">
+      <div class="step-hdr">
+        <div class="step-title"><span class="step-num">2</span> <span id="stratNameTitle">Strategy Rules &amp; Execution Parameters</span></div>
+        <div class="row">
+          <button id="togglePineBtn" class="btn btn-slate btn-sm" type="button">📋 Pine Script v6</button>
+          <button id="runBtn" class="btn btn-green" type="button">▶ Run Live Backtest</button>
+        </div>
+      </div>
+      <div id="stratSummary" class="hint" style="margin-bottom:8px;"></div>
+      <div id="ambiguitiesBox" class="amb-box hidden"></div>
+
+      <div class="grid6" style="margin-top:12px;">
+        <div>
+          <label for="slModeSel">SL Mode</label>
+          <select id="slModeSel">
+            <option value="atr">ATR ×</option>
+            <option value="pct">Percent %</option>
+            <option value="swing">k=2 Swing</option>
+          </select>
+        </div>
+        <div>
+          <label for="slMultInp">SL Mult / %</label>
+          <input id="slMultInp" type="number" step="0.1" min="0.2" value="1.5">
+        </div>
+        <div>
+          <label for="tpMultInp">TP Target (R)</label>
+          <input id="tpMultInp" type="number" step="0.1" min="0.3" value="2.0">
+        </div>
+        <div>
+          <label for="beAtRInp">BE Lock (R)</label>
+          <input id="beAtRInp" type="number" step="0.1" min="0" value="1.0">
+        </div>
+        <div>
+          <label for="spreadBpsInp">Spread (bps)</label>
+          <input id="spreadBpsInp" type="number" step="1" min="0" value="4">
+        </div>
+        <div>
+          <label for="commBpsInp">Comm (bps RT)</label>
+          <input id="commBpsInp" type="number" step="1" min="0" value="6">
+        </div>
+      </div>
+
+      <div class="grid4" style="margin-top:10px;">
+        <div>
+          <label for="intervalSel">Timeframe</label>
+          <select id="intervalSel">
+            <option value="15m">15m</option>
+            <option value="1h" selected>1h</option>
+            <option value="4h">4h</option>
+            <option value="1d">1d</option>
+          </select>
+        </div>
+        <div>
+          <label for="barsInp">Closed Candles</label>
+          <select id="barsInp">
+            <option value="500">500 bars</option>
+            <option value="1000" selected>1,000 bars</option>
+            <option value="1500">1,500 bars</option>
+          </select>
+        </div>
+        <div>
+          <label for="balInp">Prop Account ($)</label>
+          <input id="balInp" type="number" step="500" min="500" value="5000">
+        </div>
+        <div>
+          <label for="riskPctInp">Risk / Trade (%)</label>
+          <input id="riskPctInp" type="number" step="0.25" min="0.1" value="1.0">
+        </div>
+      </div>
+
+      <div class="row" style="margin-top:12px;justify-content:space-between;">
+        <div class="row">
+          <label style="margin:0;text-transform:none;font-size:12px;color:var(--text);">
+            <input id="batchModeCb" type="checkbox" checked style="width:auto;accent-color:#f59e0b;margin-right:5px;">
+            Multi-Asset Batch (<b>PAXG Gold, BTC, ETH, SOL</b>)
+          </label>
+          <select id="singleSymSel" class="hidden" style="width:160px;padding:5px 8px;font-size:12px;">
+            <option value="PAXGUSDT">PAXG / Gold</option>
+            <option value="BTCUSDT">BTC / Bitcoin</option>
+            <option value="ETHUSDT">ETH / Ethereum</option>
+            <option value="SOLUSDT">SOL / Solana</option>
+            <option value="BNBUSDT">BNB / BNB</option>
+          </select>
+        </div>
+        <div class="row">
+          <input id="csvFileInp" type="file" accept=".csv,text/csv" class="hidden">
+          <button id="uploadCsvBtn" class="btn btn-slate btn-sm" type="button">📂 Upload Own OHLCV CSV (Gold / FX / NAS100)</button>
+        </div>
+      </div>
+
+      <div id="pineWrap" class="hidden" style="margin-top:12px;">
+        <div class="row" style="justify-content:space-between;">
+          <span class="hint">Zero-Lookahead TradingView Pine Script v6 (<code>barstate.isconfirmed</code> + real commission/slippage):</span>
+          <button id="copyPineBtn" class="btn btn-amber btn-xs" type="button">📋 Copy Pine v6</button>
+        </div>
+        <pre id="pineCode" class="pine-code"></pre>
+      </div>
+      <div id="btStatus" class="status-msg"></div>
+    </section>
+
+    <!-- STEP 3: Empirical Results & Audit Ledger -->
+    <section id="resultsSection" class="card hidden">
+      <div class="step-hdr">
+        <div class="step-title"><span class="step-num">3</span> Empirical Backtest &amp; Falsification Report</div>
+        <div class="row">
+          <button id="exportXlsxBtn" class="btn btn-amber btn-sm" type="button">📊 Export Excel (.xlsx)</button>
+          <button id="exportCsvBtn" class="btn btn-slate btn-sm" type="button">⬇ CSV</button>
+        </div>
+      </div>
+
+      <div class="iron-bar">
+        <span>🛡️ <b>Iron-Law Engine:</b> Strict <code>t+1</code> Open Fill · <b>0</b> Same-Bar Exits · Pessimistic SL-First · Closed Candles Only</span>
+        <span id="dataSourceTag">Live Binance Public API</span>
+      </div>
+
+      <div id="verdictBanner" class="verdict-banner"></div>
+
+      <div id="kpiGrid" class="grid4" style="margin-bottom:14px;"></div>
+
+      <div class="card" style="background:var(--bg-card);margin-bottom:14px;">
+        <div class="row" style="justify-content:space-between;margin-bottom:8px;">
+          <label style="margin:0;">Multi-Asset Cross-Verification Matrix</label>
+          <span id="matrixHint" class="hint" style="font-size:11px;">Click any unlocked row to inspect its curve &amp; trades.</span>
+        </div>
+        <div class="table-wrap">
+          <table id="matrixTable"></table>
+        </div>
+      </div>
+
+      <div class="grid2" style="margin-bottom:14px;">
+        <div class="card" style="background:var(--bg-card);margin:0;">
+          <label id="eqTitle">Equity Curve</label>
+          <div id="eqSvgWrap"></div>
+        </div>
+        <div class="card" style="background:var(--bg-card);margin:0;">
+          <label>Prop Firm &amp; Monte Carlo Stress Test</label>
+          <div id="propMcWrap" style="font-size:12.5px;line-height:1.7;"></div>
+        </div>
+      </div>
+
+      <div class="card" style="background:var(--bg-card);margin-bottom:14px;">
+        <label>Session Breakdown (UTC)</label>
+        <div class="table-wrap"><table id="sessionTable"></table></div>
+      </div>
+
+      <div class="card" style="background:var(--bg-card);margin:0;">
+        <div class="row" style="justify-content:space-between;margin-bottom:8px;">
+          <label style="margin:0;">Trade-by-Trade Audit Ledger (First 60 rows shown — Excel/CSV exports all)</label>
+        </div>
+        <div class="table-wrap" style="max-height:360px;overflow-y:auto;">
+          <table id="ledgerTable"></table>
+        </div>
+      </div>
+    </section>
+
+    <footer>
+      <strong>Disclaimer:</strong> YT Strategy Validator is strictly for empirical research &amp; educational falsification — NOT financial advice or trading signals.
+      &nbsp;·&nbsp; <a href="../yt-validator-companion.html">YouTube Companion Privacy</a>
+      &nbsp;·&nbsp; <a href="../tv-sniper-journal-guide.html">TV Sniper Journal</a>
+    </footer>
+  </div>
+
+  <!-- BYOK AI Key Modal -->
+  <div id="aiModal" class="modal-bg">
+    <div class="modal">
+      <div class="row" style="justify-content:space-between;">
+        <h3>🔑 BYOK AI Settings (Local Only)</h3>
+        <button id="closeAiModal" class="btn btn-slate btn-xs" type="button">×</button>
+      </div>
+      <div class="hint">Your API key stays strictly inside this browser's <code>localStorage</code> and goes directly to your chosen provider. Google Gemini (free tier) supports direct public YouTube URLs!</div>
+      <div>
+        <label for="aiProvSel">AI Provider</label>
+        <select id="aiProvSel"></select>
+      </div>
+      <div>
+        <label for="aiModelInp">Model</label>
+        <input id="aiModelInp" type="text" placeholder="gemini-3.5-flash-lite">
+      </div>
+      <div>
+        <label for="aiKeyInp">API Key</label>
+        <input id="aiKeyInp" type="password" placeholder="AIzaSy...">
+      </div>
+      <div id="aiDocsHint" class="hint"></div>
+      <div class="row">
+        <button id="saveAiBtn" class="btn btn-amber" style="flex:1;" type="button">Save Key Locally</button>
+        <button id="clearAiBtn" class="btn btn-slate" type="button">Clear</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Pro License Modal -->
+  <div id="proModal" class="modal-bg">
+    <div class="modal">
+      <div class="row" style="justify-content:space-between;">
+        <h3>💎 YT Strategy Validator Pro ($19 Lifetime)</h3>
+        <button id="closeProModal" class="btn btn-slate btn-xs" type="button">×</button>
+      </div>
+      <div class="hint" style="line-height:1.55;">
+        • <b>Free Forever:</b> Single-asset real-candle backtest, custom OHLCV CSV upload, Pine Script v6 generator, 200-run Monte Carlo &amp; CSV ledger.<br>
+        • <b>Pro ($19 one-time):</b> Full 5-asset batch matrix, 1,000-run Monte Carlo precision, and native 2-sheet Excel (<code>.xlsx</code>) audit workbook.
+      </div>
+      <div class="amb-box" style="margin:0;">Gumroad checkout link coming soon — while in MVP beta, single-asset + CSV backtests and presets are open to test!</div>
+      <div class="row">
+        <button id="closeProModal2" class="btn btn-amber" style="flex:1;" type="button">Got it</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="candle_data.js"></script>
+  <script src="backtest_engine.js"></script>
+  <script src="ai_extractor.js"></script>
+  <script src="xlsx_ledger.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,290 @@
+(function (root, factory) {
+  const api = factory();
+  if (typeof module === "object" && module.exports) {
+    module.exports = api;
+  }
+  if (root) {
+    root.YTVExtractor = api;
+  }
+})(typeof window !== "undefined" ? window : globalThis, function () {
+  const AI_PROVIDERS = {
+    gemini: {
+      id: "gemini",
+      label: "Google Gemini (Reads YouTube URL!)",
+      defaultModel: "gemini-3.5-flash-lite",
+      docsUrl: "https://aistudio.google.com/apikey",
+      supportsYouTubeUrl: true
+    },
+    openai: {
+      id: "openai",
+      label: "OpenAI / ChatGPT (Paste Transcript)",
+      defaultModel: "gpt-5.4-mini",
+      docsUrl: "https://platform.openai.com/api-keys",
+      supportsYouTubeUrl: false
+    },
+    claude: {
+      id: "claude",
+      label: "Anthropic Claude (Paste Transcript)",
+      defaultModel: "claude-haiku-5-5",
+      docsUrl: "https://console.anthropic.com/settings/keys",
+      supportsYouTubeUrl: false
+    },
+    deepseek: {
+      id: "deepseek",
+      label: "DeepSeek (Paste Transcript)",
+      defaultModel: "deepseek-chat",
+      docsUrl: "https://platform.deepseek.com/api_keys",
+      supportsYouTubeUrl: false
+    },
+    openrouter: {
+      id: "openrouter",
+      label: "OpenRouter (Paste Transcript)",
+      defaultModel: "google/gemini-3.5-flash-lite",
+      docsUrl: "https://openrouter.ai/keys",
+      supportsYouTubeUrl: false
+    },
+    custom: {
+      id: "custom",
+      label: "Custom OpenAI-Compatible",
+      defaultModel: "llama-3.3-70b-versatile",
+      docsUrl: "",
+      supportsYouTubeUrl: false
+    }
+  };
+
+  function generatePineScriptFromConfig(st) {
+    const name = String((st && st.name) || "YT Validated Strategy").replace(/"/g, "'");
+    const slMode = (st && st.slMode) || "atr";
+    const slMult = Number(st && st.slMult) || 1.5;
+    const tpMult = Number(st && st.tpMult) || 2.0;
+
+    const condToPine = (c, idx) => {
+      if (!c || !c.type) return "false";
+      switch (c.type) {
+        case "ema_cross_above": return `ta.crossover(ta.ema(close, ${c.fast || 20}), ta.ema(close, ${c.slow || 50}))`;
+        case "ema_cross_below": return `ta.crossunder(ta.ema(close, ${c.fast || 20}), ta.ema(close, ${c.slow || 50}))`;
+        case "price_above_ema": return `close > ta.ema(close, ${c.period || 50})`;
+        case "price_below_ema": return `close < ta.ema(close, ${c.period || 50})`;
+        case "rsi_below": return `ta.rsi(close, ${c.period || 14}) < ${c.level || 35}`;
+        case "rsi_above": return `ta.rsi(close, ${c.period || 14}) > ${c.level || 65}`;
+        case "rsi_cross_above": return `ta.crossover(ta.rsi(close, ${c.period || 14}), ${c.level || 30})`;
+        case "rsi_cross_below": return `ta.crossunder(ta.rsi(close, ${c.period || 14}), ${c.level || 70})`;
+        case "macd_cross_above": return `ta.crossover(ta.ema(close, ${c.fast || 12}) - ta.ema(close, ${c.slow || 26}), ta.ema(ta.ema(close, ${c.fast || 12}) - ta.ema(close, ${c.slow || 26}), ${c.signal || 9}))`;
+        case "macd_cross_below": return `ta.crossunder(ta.ema(close, ${c.fast || 12}) - ta.ema(close, ${c.slow || 26}), ta.ema(ta.ema(close, ${c.fast || 12}) - ta.ema(close, ${c.slow || 26}), ${c.signal || 9}))`;
+        case "bb_touch_lower": return `low <= (ta.sma(close, ${c.period || 20}) - ${c.mult || 2} * ta.stdev(close, ${c.period || 20})) and close >= (ta.sma(close, ${c.period || 20}) - ${c.mult || 2} * ta.stdev(close, ${c.period || 20}))`;
+        case "bb_touch_upper": return `high >= (ta.sma(close, ${c.period || 20}) + ${c.mult || 2} * ta.stdev(close, ${c.period || 20})) and close <= (ta.sma(close, ${c.period || 20}) + ${c.mult || 2} * ta.stdev(close, ${c.period || 20}))`;
+        case "donchian_break_high": return `close > ta.highest(high[1], ${c.period || 20})`;
+        case "donchian_break_low": return `close < ta.lowest(low[1], ${c.period || 20})`;
+        case "liquidity_sweep_low": return `not na(lastSwLow) and low < lastSwLow and close > lastSwLow`;
+        case "liquidity_sweep_high": return `not na(lastSwHigh) and high > lastSwHigh and close < lastSwHigh`;
+        case "bullish_fvg": return `low > high[2] and close[1] > open[1]`;
+        case "bearish_fvg": return `high < low[2] and close[1] < open[1]`;
+        case "candle_bullish": return `close > open`;
+        case "candle_bearish": return `close < open`;
+        default: return `true /* rule ${idx} */`;
+      }
+    };
+
+    const lExpr = (st && Array.isArray(st.longConditions) && st.longConditions.length)
+      ? st.longConditions.map(condToPine).join(" and ")
+      : "false";
+    const sExpr = (st && Array.isArray(st.shortConditions) && st.shortConditions.length)
+      ? st.shortConditions.map(condToPine).join(" and ")
+      : "false";
+
+    const needsSwings = JSON.stringify(st || {}).includes("liquidity_sweep") || slMode === "swing";
+    const swingBlock = needsSwings
+      ? `// Strict k=2 causal pivot confirmation (zero repaint)\nph = ta.pivothigh(high, 2, 2)\npl = ta.pivotlow(low, 2, 2)\nvar float lastSwHigh = na\nvar float lastSwLow = na\nif not na(ph)\n    lastSwHigh := ph\nif not na(pl)\n    lastSwLow := pl\n`
+      : "";
+
+    const slCalc = slMode === "pct"
+      ? `slDist = close * ${slMult / 100}`
+      : (slMode === "swing"
+          ? `slDist = math.max(atrVal * 0.5, isLong ? close - nz(lastSwLow, close - atrVal * 1.5) : nz(lastSwHigh, close + atrVal * 1.5) - close)`
+          : `slDist = atrVal * ${slMult}`);
+
+    return [
+      `//@version=6`,
+      `strategy("${name} [Zero-Leakage]", overlay=true, initial_capital=5000, commission_type=strategy.commission.percent, commission_value=0.06, slippage=2, calc_on_every_tick=false)`,
+      ``,
+      `atrVal = ta.atr(14)`,
+      swingBlock,
+      `longSignal  = barstate.isconfirmed and (${lExpr})`,
+      `shortSignal = barstate.isconfirmed and (${sExpr})`,
+      ``,
+      `if longSignal and strategy.position_size == 0`,
+      `    isLong = true`,
+      `    ${slCalc}`,
+      `    strategy.entry("Long", strategy.long)`,
+      `    strategy.exit("Long Exit", "Long", stop=close - slDist, limit=close + slDist * ${tpMult})`,
+      ``,
+      `if shortSignal and strategy.position_size == 0`,
+      `    isLong = false`,
+      `    ${slCalc}`,
+      `    strategy.entry("Short", strategy.short)`,
+      `    strategy.exit("Short Exit", "Short", stop=close + slDist, limit=close - slDist * ${tpMult})`
+    ].filter((l) => l !== undefined).join("\n");
+  }
+
+  function sanitizeStrategy(raw, fallbackTitle) {
+    const allowed = new Set([
+      "ema_cross_above", "ema_cross_below", "price_above_ema", "price_below_ema",
+      "rsi_below", "rsi_above", "rsi_cross_above", "rsi_cross_below",
+      "macd_cross_above", "macd_cross_below", "bb_touch_lower", "bb_touch_upper",
+      "donchian_break_high", "donchian_break_low", "liquidity_sweep_low", "liquidity_sweep_high",
+      "bullish_fvg", "bearish_fvg", "candle_bullish", "candle_bearish", "session_in"
+    ]);
+    const cleanConds = (arr) => (Array.isArray(arr) ? arr : [])
+      .filter((c) => c && allowed.has(c.type))
+      .slice(0, 5);
+    const out = {
+      id: "yt_" + Date.now(),
+      name: String((raw && raw.name) || fallbackTitle || "Extracted YouTube Strategy").slice(0, 80),
+      source: "YouTube AI Extraction",
+      summary: String((raw && raw.summary) || "Rules extracted from video/transcript.").slice(0, 500),
+      ambiguities: Array.isArray(raw && raw.ambiguities) ? raw.ambiguities.map(String).slice(0, 8) : [],
+      slMode: ["atr", "pct", "swing"].includes(raw && raw.slMode) ? raw.slMode : "atr",
+      slMult: Math.max(0.3, Math.min(10, Number(raw && raw.slMult) || 1.5)),
+      tpMode: ["rr", "atr", "pct"].includes(raw && raw.tpMode) ? raw.tpMode : "rr",
+      tpMult: Math.max(0.5, Math.min(10, Number(raw && raw.tpMult) || 2.0)),
+      beAtR: Math.max(0, Math.min(5, Number(raw && raw.beAtR) || 0)),
+      maxHoldBars: Math.max(0, Math.min(300, Math.round(Number(raw && raw.maxHoldBars) || 60))),
+      longConditions: cleanConds(raw && raw.longConditions),
+      shortConditions: cleanConds(raw && raw.shortConditions)
+    };
+    if (out.longConditions.length === 0 && out.shortConditions.length === 0) {
+      out.ambiguities.push("No directly supported indicator triggers found — fell back to EMA 20/50 trend crossover for safe baseline testing.");
+      out.longConditions = [{ type: "ema_cross_above", fast: 20, slow: 50 }];
+      out.shortConditions = [{ type: "ema_cross_below", fast: 20, slow: 50 }];
+    }
+    out.pineScriptV6 = (raw && typeof raw.pineScriptV6 === "string" && raw.pineScriptV6.includes("//@version="))
+      ? raw.pineScriptV6.trim()
+      : generatePineScriptFromConfig(out);
+    return out;
+  }
+
+  function extractJsonBlock(text) {
+    const raw = String(text || "").trim();
+    const fence = raw.match(/```(?:json)?\s*([\s\S]*?)```/i);
+    const body = fence ? fence[1].trim() : raw;
+    const start = body.indexOf("{");
+    const end = body.lastIndexOf("}");
+    if (start < 0 || end <= start) throw new Error("AI did not return valid JSON rules.");
+    return JSON.parse(body.slice(start, end + 1));
+  }
+
+  const SYSTEM_PROMPT = [
+    "You are an institutional quantitative trading strategy auditor.",
+    "Task: Extract a trading strategy from the provided YouTube video or transcript into STRICT JSON matching the schema below.",
+    "IRON LAWS:",
+    "- NEVER invent or claim win rates, profits, or backtest results.",
+    "- List every subjective/vague/unquantifiable rule (e.g. 'strong momentum', 'looks clean', 'higher timeframe bias') inside ambiguities[].",
+    "- Only use these exact condition type strings: ema_cross_above, ema_cross_below, price_above_ema, price_below_ema, rsi_below, rsi_above, rsi_cross_above, rsi_cross_below, macd_cross_above, macd_cross_below, bb_touch_lower, bb_touch_upper, donchian_break_high, donchian_break_low, liquidity_sweep_low, liquidity_sweep_high, bullish_fvg, bearish_fvg, candle_bullish, candle_bearish.",
+    "Output ONLY raw JSON (no markdown preamble) with keys:",
+    '{"name":"...","summary":"...","ambiguities":["..."],"slMode":"atr|pct|swing","slMult":1.5,"tpMode":"rr","tpMult":2.0,"beAtR":1.0,"maxHoldBars":60,"longConditions":[{"type":"ema_cross_above","fast":20,"slow":50}],"shortConditions":[{"type":"ema_cross_below","fast":20,"slow":50}],"pineScriptV6":"//@version=6\\n..."}'
+  ].join("\n");
+
+  async function extractStrategy(config, input) {
+    const cfg = config || {};
+    const provId = AI_PROVIDERS[cfg.provider] ? cfg.provider : "gemini";
+    const apiKey = String(cfg.apiKey || "").trim();
+    const model = String(cfg.model || AI_PROVIDERS[provId].defaultModel).trim();
+    const ytUrl = String((input && input.ytUrl) || "").trim();
+    const transcript = String((input && input.transcript) || "").trim();
+    const titleHint = String((input && input.title) || "").trim();
+
+    if (!apiKey) {
+      throw new Error("Please configure your BYOK AI API Key first (top-right 🔑 AI Key button).");
+    }
+    if (!ytUrl && !transcript) {
+      throw new Error("Paste a YouTube video URL or strategy transcript/notes first.");
+    }
+    if (provId !== "gemini" && !transcript) {
+      throw new Error(`${AI_PROVIDERS[provId].label} requires pasting the video transcript/notes. Switch to Google Gemini to analyze a YouTube URL directly!`);
+    }
+
+    const userPrompt = [
+      titleHint ? `Video Title: ${titleHint}` : "",
+      ytUrl ? `YouTube URL: ${ytUrl}` : "",
+      transcript ? `Transcript / Strategy Notes:\n${transcript.slice(0, 12000)}` : "Analyze this YouTube trading strategy video and extract its concrete entry, stop-loss, take-profit rules, plus any vague/discretionary ambiguities."
+    ].filter(Boolean).join("\n\n");
+
+    let url = "";
+    let headers = { "Content-Type": "application/json" };
+    let body = {};
+
+    if (provId === "gemini") {
+      const cleanModel = model.replace(/^(?:models|google)\//i, "").trim();
+      url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(cleanModel)}:generateContent?key=${encodeURIComponent(apiKey)}`;
+      const parts = [];
+      if (ytUrl && /^https?:\/\/(?:www\.)?(?:youtube\.com\/watch|youtu\.be\/)/i.test(ytUrl)) {
+        parts.push({ fileData: { fileUri: ytUrl } });
+      }
+      parts.push({ text: userPrompt });
+      body = {
+        systemInstruction: { parts: [{ text: SYSTEM_PROMPT }] },
+        contents: [{ role: "user", parts }],
+        generationConfig: { temperature: 0.2, maxOutputTokens: 1600 }
+      };
+    } else if (provId === "claude") {
+      url = "https://api.anthropic.com/v1/messages";
+      headers["x-api-key"] = apiKey;
+      headers["anthropic-version"] = "2023-06-01";
+      headers["anthropic-dangerous-direct-browser-access"] = "true";
+      body = {
+        model, max_tokens: 1600, temperature: 0.2, system: SYSTEM_PROMPT,
+        messages: [{ role: "user", content: userPrompt }]
+      };
+    } else {
+      if (provId === "openai") url = "https://api.openai.com/v1/chat/completions";
+      else if (provId === "deepseek") url = "https://api.deepseek.com/chat/completions";
+      else if (provId === "openrouter") url = "https://openrouter.ai/api/v1/chat/completions";
+      else {
+        const clean = String(cfg.baseUrl || "").trim().replace(/\/+$/, "");
+        if (!clean) throw new Error("Custom Base URL required.");
+        url = clean.endsWith("/chat/completions") ? clean : (/\/v\d+$/.test(clean) ? `${clean}/chat/completions` : `${clean}/v1/chat/completions`);
+      }
+      headers.Authorization = `Bearer ${apiKey}`;
+      body = {
+        model,
+        messages: [
+          { role: "system", content: SYSTEM_PROMPT },
+          { role: "user", content: userPrompt }
+        ],
+        max_tokens: 1600,
+        temperature: 0.2
+      };
+    }
+
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), 45000);
+    try {
+      const resp = await fetch(url, { method: "POST", headers, body: JSON.stringify(body), signal: ctrl.signal });
+      if (!resp.ok) {
+        const errTxt = await resp.text().catch(() => "");
+        throw new Error(`AI API error (${resp.status}): ${errTxt.slice(0, 180)}`);
+      }
+      const data = await resp.json();
+      let text = "";
+      if (provId === "gemini") {
+        const ps = data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts;
+        text = Array.isArray(ps) ? ps.map((p) => p.text || "").join("") : "";
+      } else if (provId === "claude") {
+        text = Array.isArray(data.content) ? data.content.filter((b) => b.type === "text").map((b) => b.text).join("\n") : "";
+      } else {
+        text = (data.choices && data.choices[0] && data.choices[0].message && data.choices[0].message.content) || "";
+      }
+      const parsed = extractJsonBlock(text);
+      return sanitizeStrategy(parsed, titleHint);
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+
+  return {
+    AI_PROVIDERS,
+    generatePineScriptFromConfig,
+    sanitizeStrategy,
+    extractStrategy
+  };
+});
