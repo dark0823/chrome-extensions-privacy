@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>TV Sniper Journal v1.4.0 — User Manual &amp; Quick Start Guide</title>
+  <title>TV Sniper Journal v1.5.0 — User Manual &amp; Quick Start Guide</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
@@ -82,9 +82,9 @@
       </div>
     </div>
 
-    <span class="badge">TradingView · v1.4.0 · Local-First</span>
+    <span class="badge">TradingView · v1.5.0 · Local-First</span>
     <h1>TV Sniper Journal — User Manual</h1>
-    <p class="sub">Complete guide to Prop Firm DD guards, passive Read TV Position, spread/commission math, session analytics, 2-sheet Excel (.xlsx) export, Copy MD &amp; BYOK AI setup. / 完整使用说明、Prop DD 风控条、点差佣金精算、多周期截图 Excel 导出与 60 秒获取免费 API Key 教程。</p>
+    <p class="sub">Clean 4-tab guide: Prop DD guard, ✂️ Partial TP Scale-Out, ⚡ Correlation Guard, 📊 Offline Strategy CSV Audit (Monte Carlo + What-If), 2-sheet Excel export &amp; BYOK AI setup. / 干净 4 标签页完整使用说明。</p>
 
     <div class="card">
       <h2>1. Quick Start &amp; Window Controls (快速上手与窗口控制)</h2>
@@ -99,18 +99,17 @@
     </div>
 
     <div class="card">
-      <h2>2. All 3 Tabs Explained (3 大标签页功能)</h2>
+      <h2>2. All 4 Clean Tabs Explained (4 大清爽标签页功能)</h2>
 
-      <h3>① Calc &amp; Log Tab (Prop DD 风控 + 仓位计算 + 检查清单 + 多周期抓图)</h3>
+      <h3>① Calc Tab (Prop DD 风控 + 仓位计算 + ✂️ 分批止盈 + ⚡ 相关性提醒)</h3>
       <ul>
         <li><strong>Prop Firm Drawdown Guard:</strong> Live <code>Daily DD</code> and <code>Max DD</code> progress bars (green → amber ≥70% → red ≥90%) configured in the <code>Pro</code> tab.</li>
-        <li><strong>Auto Symbol, Price &amp; <code>🧲 Read TV Position</code>:</strong> Reads your active TradingView ticker automatically. Double-click any Long/Short Position box on your chart so its Settings dialog is open, then click <code>🧲 Read TV Position</code> to pull Entry, SL &amp; TP cleanly (ignores Ticks, strictly passive &amp; ban-safe).</li>
-        <li><strong>14 Built-in Instruments:</strong> <code>XAUUSD</code>, <code>XAGUSD</code>, <code>EURUSD</code>, <code>GBPUSD</code>, dynamic <code>USDJPY</code>, <strong>17 <code>FX Crosses</code></strong>, <code>NAS100</code>, <code>US30</code>, <code>SPX500</code>, <code>USOIL</code>, <code>BTCUSD</code>, <code>CRYPTO</code>, <code>STOCK</code>, and <strong><code>Custom $/Point</code></strong>.</li>
-        <li><strong>Real Spread &amp; Commission:</strong> Enter broker spread (pips/pts) and round-trip commission (<code>$/Lot</code>) so worst-case stop-outs never exceed target risk and Net R:R stays realistic.</li>
-        <li><strong>Pre-Trade Checklist &amp; Calendar Links:</strong> Customize your own checklist rules (score e.g. <code>4/4</code> saved per trade) and click <strong><code>📅</code></strong> in the header to open ForexFactory, FinancialJuice, or Investing calendars in a new tab.</li>
-        <li><strong>Quick Risk &amp; TP:</strong> Switch <code>%</code> or <code>$</code> mode with <code>0.25% / 0.5% / 1% / 2%</code> quick chips; calculate <code>1R / 1.5R / 2R / 3R</code> TP in 1 click; copy lot size or full trade plan instantly.</li>
-        <li><strong>Multi-Chart HD Capture:</strong> Pick a timeframe tag (<code>D1 / H4 / H1 / M15 / M5 / M1 / Entry / Exit</code>) → click <code>📸 Snap (+1)</code> → switch charts and snap more → click <code>✅ Save (N charts)</code>. Saved as crisp lossless PNGs inside unlimited local browser storage.</li>
-        <li><strong>✨ AI Notes (BYOK):</strong> Drafts 2–4 objective structure bullets from your chart screenshot directly into your Notes field for review (no price predictions or signals).</li>
+        <li><strong>✂️ Partial TP Scale-Out (On-Demand):</strong> Collapsed by default for zero clutter! Click the <code>✂️ Scale-Out</code> chip to split lots cleanly across <code>TP1 / TP2 / TP3</code> (<code>50/50</code>, <code>50/30/20</code>, <code>33/33/34</code> presets), toggle <code>Move SL to BE after TP1</code>, see blended R:R (friction-adjusted), and copy your Scale-Out plan.</li>
+        <li><strong>⚡ Correlation Guard (Silent Until Conflict):</strong> Adds zero clutter when safe. Pops up automatically only when your planned trade duplicates directional exposure across existing <code>OPEN</code> trades (<code>USD</code>, <code>EUR</code>, <code>GBP</code>, <code>JPY</code>, <code>Metals</code>, <code>US Indices</code>, <code>Crypto</code>, <code>Crude Oil</code>) and displays combined risk %.</li>
+        <li><strong>Auto Symbol, Price &amp; <code>🧲 Read TV</code>:</strong> Double-click any Long/Short Position box on TradingView so its Settings dialog is open, then click <code>🧲 Read TV</code> to pull Entry, SL &amp; TP cleanly (ignores Ticks, strictly passive &amp; ban-safe).</li>
+        <li><strong>14 Built-in Instruments + Real Spread &amp; Comm:</strong> Covers metals, major FX, dynamic JPY, 17 <code>FX Crosses</code>, indices, oil, crypto, stocks, and <code>Custom $/Point</code>. Enter broker spread &amp; RT commission so worst-case stop-outs never exceed risk cap.</li>
+        <li><strong>Compact 2-Column Pre-Trade Checklist &amp; Calendar Links:</strong> Half the height, customizable anytime, score saved per trade (<code>4/4 ✓</code>); click <strong><code>📅</code></strong> in the header for ForexFactory / FinancialJuice / Investing (new tab).</li>
+        <li><strong>Multi-Chart HD Capture &amp; ✨ AI Notes:</strong> Snap multiple TF tags into one lossless PNG row (up to 1920px wide) and optionally draft objective chart structure bullets.</li>
       </ul>
 
       <h3>② Journal Tab (复盘日志 + Session 拆解 + Copy MD + AI 教练 + 双表 Excel)</h3>
@@ -118,11 +117,17 @@
         <li>Live KPIs (<code>Trades</code>, <code>Win Rate</code>, <code>Net P&amp;L</code>, <code>Avg R</code>) plus a collapsible <strong><code>📊 Breakdown</code></strong> table by <strong>Setup, Emotion, Session, or Symbol</strong> (each trade is auto-tagged with UTC session: <code>Asia / London / London/NY Overlap / New York</code>, editable inline).</li>
         <li><strong>📋 Copy MD:</strong> One click copies a clean Markdown trade card for Notion, Obsidian, or Discord.</li>
         <li><strong>🧠 AI Review (BYOK):</strong> Analyzes your pre-computed text KPIs and recent trades (including Session &amp; Checklist, no chart images uploaded) across 8 languages, with small-sample caution below 20 trades.</li>
-        <li>Filter by <code>ALL / OPEN / WIN / LOSS / BE</code>, search notes/symbols/sessions, edit entries inline (<code>✏️</code>), add follow-up charts (<code>+ 📸 Add Chart</code>), and delete safely with 2-click confirmation.</li>
-        <li><strong>📊 Excel (.xlsx) + Summary:</strong> Exports a native 2-sheet workbook: (1) <code>Trade Journal</code> with Session, Spread, Comm, Checklist columns + all HD PNG charts embedded horizontally across Columns <code>U, V, W...</code>, and (2) <code>Summary</code> with overall KPIs and Setup / Emotion / Symbol / Session breakdowns.</li>
+        <li><strong>📊 Excel (.xlsx) + Summary:</strong> Native 2-sheet workbook: <code>Trade Journal</code> (charts embedded horizontally in Columns <code>U, V, W...</code>) + <code>Summary</code> (KPIs + Setup / Emotion / Symbol / Session tables).</li>
       </ul>
 
-      <h3>③ Pro Tab (授权、DD 红线、AI 配置与备份)</h3>
+      <h3>③ Audit Tab (离线 Strategy Tester CSV 体检室 — 0 封号风险)</h3>
+      <ul>
+        <li><strong>2-Step Start:</strong> Export <code>.csv</code> from TradingView Strategy Tester → drop it into the <code>Audit</code> tab (or click <strong><code>🧪 Try Sample Strategy (120 Trades)</code></strong> to explore instantly!). Automatically pairs TradingView's 2-row Entry/Exit format with zero double counting.</li>
+        <li><strong>🎛️ What-If Simulator:</strong> Click any Session (<code>Asia / London / Overlap / NY</code>) or Weekday (<code>Mon–Fri</code>) chip to toggle it off and watch the Equity Curve and Profit Factor update live! Also test <code>Max/Day</code>, <code>Stop Streak</code>, and <code>Extra Cost ($)</code>.</li>
+        <li><strong>🛡️ Prop Firm Audit &amp; 🎲 Monte Carlo:</strong> Checks Daily DD breaches, Max DD, and consistency share; runs <strong>200</strong> (Free preview) or <strong>1,000</strong> (Pro) deterministic sequence-risk reshuffles to estimate Pass % and Ruin Risk %.</li>
+      </ul>
+
+      <h3>④ Pro Tab (授权、DD 红线、AI 配置与备份)</h3>
       <ul>
         <li>Customize <code>Max Risk Alert (%)</code>, <code>Daily DD Limit (%)</code>, and <code>Max Total DD (%)</code>; switch Dark/Light theme; reset layout; configure your BYOK AI key; activate your Gumroad Pro Lifetime License; and run JSON Export/Import backups (<strong>API keys are never exported</strong>).</li>
       </ul>
