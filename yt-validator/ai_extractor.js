@@ -65,8 +65,15 @@
     const commPerSidePct = Number(((commBps / 100) / 2).toFixed(4));
     const halfSpreadRatio = Number(((spreadBps / 10000) / 2).toFixed(6));
     const commRatio = Number((commBps / 10000).toFixed(6));
-    const startIso = String(execOpts.startIso || "2020-01-01T00:00:00Z");
-    const endIso = String(execOpts.endIso || "2026-12-31T23:59:59Z");
+    const toPineTs = (iso) => {
+      const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+      const d = new Date(String(iso || ""));
+      if (!Number.isFinite(d.getTime())) return 'timestamp("01 Jan 2020 00:00 +0000")';
+      const pad = (n) => String(n).padStart(2, "0");
+      return `timestamp("${pad(d.getUTCDate())} ${MONTHS[d.getUTCMonth()]} ${d.getUTCFullYear()} ${pad(d.getUTCHours())}:${pad(d.getUTCMinutes())} +0000")`;
+    };
+    const startTsExpr = toPineTs(execOpts.startIso || "2020-01-01T00:00:00Z");
+    const endTsExpr = toPineTs(execOpts.endIso || "2026-12-31T23:59:00Z");
     const useDateFilter = Boolean(execOpts.useDateFilter);
 
     const condToPine = (c, idx) => {
@@ -123,8 +130,8 @@
       `riskPct       = input.float(${riskPct}, "Risk per Trade (%)", minval=0.1, step=0.1)`,
       `beAtR         = input.float(${beAtR}, "BE Lock Trigger (R, 0=off)", minval=0.0, step=0.1)`,
       `useDateFilter = input.bool(${useDateFilter ? "true" : "false"}, "Filter Date Range (UTC)")`,
-      `startTime     = input.time(timestamp("${startIso}"), "Start Date (UTC)")`,
-      `endTime       = input.time(timestamp("${endIso}"), "End Date (UTC)")`,
+      `startTime     = input.time(${startTsExpr}, "Start Date (UTC)")`,
+      `endTime       = input.time(${endTsExpr}, "End Date (UTC)")`,
       `inDateRange   = not useDateFilter or (time >= startTime and time <= endTime)`,
       ``,
       `atrVal = ta.atr(14)`,
